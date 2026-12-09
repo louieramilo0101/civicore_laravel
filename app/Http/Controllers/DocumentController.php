@@ -891,7 +891,11 @@ class DocumentController extends Controller
 
         $deletedCount = 0;
 
-        DB::transaction(function () use ($ids, &$deletedCount) {
+        $userId = $request->session()->get('user_id');
+        $user = $userId ? \App\Models\User::find($userId) : null;
+        $userName = $user?->name ?: ($request->session()->get('user_name') ?: 'System');
+
+        DB::transaction(function () use ($ids, &$deletedCount, $userName) {
             foreach ($ids as $id) {
                 $document = DB::table('documents')->where('id', $id)->first();
                 if (!$document) continue;
@@ -900,18 +904,31 @@ class DocumentController extends Controller
 
                 DB::table('documents')->where('id', $id)->update([
                     'deleted_at' => now(),
+                    'deleted_by' => $userName,
                     'updated_at' => now(),
                 ]);
 
                 DB::table('registry_births')->where('document_id', $id)->update([
+                    'status' => 'archived',
+                    'archived_at' => now(),
+                    'archive_reason' => 'document_bulk_deleted',
+                    'deleted_by' => $userName,
                     'deleted_at' => now(),
                     'updated_at' => now(),
                 ]);
                 DB::table('registry_deaths')->where('document_id', $id)->update([
+                    'status' => 'archived',
+                    'archived_at' => now(),
+                    'archive_reason' => 'document_bulk_deleted',
+                    'deleted_by' => $userName,
                     'deleted_at' => now(),
                     'updated_at' => now(),
                 ]);
                 DB::table('registry_marriages')->where('document_id', $id)->update([
+                    'status' => 'archived',
+                    'archived_at' => now(),
+                    'archive_reason' => 'document_bulk_deleted',
+                    'deleted_by' => $userName,
                     'deleted_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -1428,7 +1445,7 @@ class DocumentController extends Controller
     /**
      * Delete document
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $document = DB::table('documents')->where('id', $id)->first();
         if (!$document) {
@@ -1438,11 +1455,16 @@ class DocumentController extends Controller
         $docType = $document->detected_type ?: $document->type;
         $normType = $docType === 'marriage_license' ? 'marriage' : $docType;
 
-        DB::transaction(function () use ($id, $document, $normType) {
+        $userId = $request->session()->get('user_id');
+        $user = $userId ? \App\Models\User::find($userId) : null;
+        $userName = $user?->name ?: ($request->session()->get('user_name') ?: ($document->encoded_by ?? 'System'));
+
+        DB::transaction(function () use ($id, $document, $normType, $userName) {
             $this->logHistory($id, 'Deleted');
 
             DB::table('documents')->where('id', $id)->update([
                 'deleted_at' => now(),
+                'deleted_by' => $userName,
                 'updated_at' => now(),
             ]);
 
@@ -1459,6 +1481,8 @@ class DocumentController extends Controller
                     'status' => 'archived',
                     'archived_at' => now(),
                     'archive_reason' => 'document_deleted',
+                    'deleted_by' => $userName,
+                    'deleted_at' => now(),
                     'updated_at' => now(),
                 ]);
             }
@@ -1482,10 +1506,11 @@ class DocumentController extends Controller
                     ?: (auth()->user()?->name ?? ($document->encoded_by ?? 'System Staff'));
                 DB::table('activity_logs')->insert([
                     'user_name' => $userName,
-                    'action' => 'Deleted',
+                    'action' => 'Archived',
                     'record_type' => 'Document',
                     'record_id' => $id,
-                    'details' => "Deleted document #{$id}" . (!empty($document->name) ? " ({$document->name})" : ""),
+                    'details' => "Archived document #{$id}" . (!empty($document->name) ? " ({$document->name})" : ""),
+
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -1535,6 +1560,19 @@ class DocumentController extends Controller
 
             \Illuminate\Support\Facades\Cache::forget('dashboard_stats_cache');
         });
+
+        // Activity log
+        $userName = request()->session()->get('user_name') ?: (auth()->user()?->name ?? 'System');
+        DB::table('activity_logs')->insert([
+            'user_name' => $userName,
+            'action' => 'Restored',
+            'record_type' => 'Document',
+            'record_id' => $id,
+            'details' => "Restored document #{$id}" . (!empty($document->name) ? " ({$document->name})" : ""),
+
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         return response()->json(['success' => true]);
     }
@@ -1804,7 +1842,7 @@ class DocumentController extends Controller
         $total = $totalResult[0]->total;
 
         // Get paginated results
-        $query = "SELECT id, name, type, date, size, status, personName, barangay, metadata, ocr_text, extracted_fields, detected_type, created_at, updated_at, encoded_by, deleted_at 
+        $query = "SELECT id, name, type, date, size, status, personName, barangay, metadata, ocr_text, extracted_fields, detected_type, created_at, updated_at, encoded_by, deleted_at, deleted_by 
                   FROM documents" . $whereClause . " ORDER BY deleted_at DESC LIMIT ? OFFSET ?";
         
         $params[] = $perPage;
@@ -1870,7 +1908,20 @@ class DocumentController extends Controller
                 'barangay' => $document->barangay
             ]);
 
-            // 4. Delete DB records
+            // 4. Activity log
+            $userName = $request->session()->get('user_name') ?: (auth()->user()?->name ?? 'System');
+            DB::table('activity_logs')->insert([
+                'user_name' => $userName,
+                'action' => 'Purged',
+                'record_type' => 'Document',
+                'record_id' => $id,
+                'details' => "Permanently purged document #{$id}" . (!empty($document->name) ? " ({$document->name})" : ""),
+
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            // 5. Delete DB records
             DB::table('registry_births')->where('document_id', $id)->delete();
             DB::table('registry_deaths')->where('document_id', $id)->delete();
             DB::table('registry_marriages')->where('document_id', $id)->delete();

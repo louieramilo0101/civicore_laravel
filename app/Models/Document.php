@@ -36,6 +36,7 @@ class Document extends Model
         'parental_consent',
         'encoded_by',
         'registry_number',
+        'deleted_by',
     ];
 
     /** Stores the hidden value to prevent payload bloat. */

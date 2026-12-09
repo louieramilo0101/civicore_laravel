@@ -130,6 +130,7 @@ Route::middleware('web')->group(function () {
         Route::delete('/archive/{type}/{id}',             [ArchiveController::class, 'purgeRegistry']);
         Route::post('/archive/tickets/{id}/restore',      [ArchiveController::class, 'restoreTicket']);
         Route::delete('/archive/tickets/{id}',            [ArchiveController::class, 'purgeTicket']);
+        Route::get('/archive/activity-logs',              [ArchiveController::class, 'activityLogs']);
 
         // Ticket Issuances (citizen-request copies — separate from Registry Database)
         Route::get('/ticket-issuances',           [TicketIssuanceController::class, 'index']);
@@ -191,6 +192,9 @@ Route::middleware('web')->group(function () {
                 Route::put('/users/{id}',                   [UserController::class, 'update']);
                 Route::post('/users/{id}/toggle-status',     [UserController::class, 'toggleStatus']);
                 Route::delete('/users/{id}',                [UserController::class, 'destroy']);
+
+                // Admin-only Account Activity Logs
+                Route::get('/accounts/activity-logs',       [ActivityLogController::class, 'accountLogs']);
 
                 // System Backup & Disaster Recovery (SuperAdmin Only - No download endpoints)
                 Route::get('/backups',                      [BackupController::class, 'index']);

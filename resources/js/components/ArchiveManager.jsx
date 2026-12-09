@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     TrashIcon, ArrowPathIcon, ShieldCheckIcon, MagnifyingGlassIcon,
     CheckCircleIcon, XMarkIcon, ExclamationTriangleIcon,
-    ChevronDownIcon, ChevronUpIcon
+    ChevronDownIcon, ChevronUpIcon, ClipboardDocumentListIcon
 } from '@heroicons/react/24/outline';
 import { useData } from './DataContext.jsx';
 import SkeletonLoader from './SkeletonLoader.jsx';
@@ -31,8 +31,17 @@ const ArchiveManager = () => {
             return [];
         }
     });
+    const [archivedRegistry, setArchivedRegistry] = useState(() => {
+        try {
+            const cached = sessionStorage.getItem('civicore_archived_registry');
+            return cached ? JSON.parse(cached) : [];
+        } catch {
+            return [];
+        }
+    });
     const [isLoadingArchived, setIsLoadingArchived] = useState(() => !sessionStorage.getItem('civicore_archived_files'));
     const [isLoadingTickets, setIsLoadingTickets] = useState(() => !sessionStorage.getItem('civicore_archived_tickets'));
+    const [isLoadingRegistry, setIsLoadingRegistry] = useState(() => !sessionStorage.getItem('civicore_archived_registry'));
     const [archiveSearch, setArchiveSearch] = useState('');
     const debouncedArchiveSearch = useDebounce(archiveSearch, 50);
     const [archiveTypeFilter, setArchiveTypeFilter] = useState('all');
@@ -42,6 +51,17 @@ const ArchiveManager = () => {
     const [isPolicyCollapsed, setIsPolicyCollapsed] = useState(() => {
         return typeof window !== 'undefined' && window.innerWidth < 768;
     });
+
+    // Activity Log state
+    const [activityLogs, setActivityLogs] = useState([]);
+    const [isLoadingActivity, setIsLoadingActivity] = useState(true);
+    const [activityPage, setActivityPage] = useState(1);
+    const [activityPageSize, setActivityPageSize] = useState(20);
+    const [activitySearch, setActivitySearch] = useState('');
+    const debouncedActivitySearch = useDebounce(activitySearch, 150);
+    const [activityActionFilter, setActivityActionFilter] = useState('all');
+    const [activityDateFrom, setActivityDateFrom] = useState('');
+    const [activityDateTo, setActivityDateTo] = useState('');
 
     const [confirmModal, setConfirmModal] = useState({
         isOpen: false,
@@ -115,18 +135,81 @@ const ArchiveManager = () => {
         }
     }, []);
 
+    const fetchArchivedRegistry = useCallback(async (force = false) => {
+        const lastFetch = Number(sessionStorage.getItem('civicore_archived_registry_time') || 0);
+        if (!force && Date.now() - lastFetch < CACHE_TTL_MS) return;
+
+        setIsLoadingRegistry(true);
+        try {
+            const params = new URLSearchParams({
+                search: debouncedArchiveSearch,
+                per_page: '100'
+            });
+            if (archiveTypeFilter && archiveTypeFilter !== 'all') {
+                params.append('type', archiveTypeFilter);
+            }
+            const res = await fetch(`/api/archive?${params.toString()}`, { credentials: 'include' });
+            if (res.ok) {
+                const data = await res.json();
+                const records = (data.data || []).filter(item => item.archive_type === 'registry' || ['birth', 'death', 'marriage'].includes(item.type));
+                setArchivedRegistry(records);
+                if (!debouncedArchiveSearch && archiveTypeFilter === 'all') {
+                    try {
+                        sessionStorage.setItem('civicore_archived_registry', JSON.stringify(records));
+                        sessionStorage.setItem('civicore_archived_registry_time', String(Date.now()));
+                    } catch (e) {
+                        console.warn('Failed to cache archived registry records:', e);
+                    }
+                }
+            }
+        } catch (e) {
+            console.error('Failed to fetch archived registry records:', e);
+        } finally {
+            setIsLoadingRegistry(false);
+        }
+    }, [debouncedArchiveSearch, archiveTypeFilter]);
+
     useEffect(() => {
         fetchArchivedFiles();
         fetchArchivedTickets();
-    }, [fetchArchivedFiles, fetchArchivedTickets]);
+        fetchArchivedRegistry();
+    }, [fetchArchivedFiles, fetchArchivedTickets, fetchArchivedRegistry]);
+
+    const fetchActivityLogs = useCallback(async (force = false) => {
+        setIsLoadingActivity(true);
+        const params = new URLSearchParams({
+            search: debouncedActivitySearch,
+            action: activityActionFilter,
+            from: activityDateFrom,
+            to: activityDateTo,
+            per_page: activityPageSize,
+        });
+        const res = await fetch(`/api/archive/activity-logs?${params}`, { credentials: 'include' });
+        if (res.ok) {
+            const data = await res.json();
+            setActivityLogs(data.data || []);
+            setIsLoadingActivity(false);
+        } else {
+            console.error('Failed to fetch activity logs:', res.statusText);
+            setIsLoadingActivity(false);
+        }
+    }, [debouncedActivitySearch, activityActionFilter, activityDateFrom, activityDateTo, activityPageSize]);
+
+    // Automatically fetch activity logs when on activity tab or when its filters change
+    useEffect(() => {
+        if (archiveSubTab === 'activity') {
+            fetchActivityLogs();
+        }
+    }, [archiveSubTab, fetchActivityLogs]);
 
     // Subscribe to global refresh events (e.g. from Documents.jsx delete)
     useEffect(() => {
         return onGlobalRefresh(() => {
             fetchArchivedFiles(true);
             fetchArchivedTickets(true);
+            fetchArchivedRegistry(true);
         });
-    }, [onGlobalRefresh, fetchArchivedFiles, fetchArchivedTickets]);
+    }, [onGlobalRefresh, fetchArchivedFiles, fetchArchivedTickets, fetchArchivedRegistry]);
 
     // Separate archives based on status with memoization
     const scansArchive = useMemo(() => {
@@ -134,21 +217,25 @@ const ArchiveManager = () => {
     }, [archivedFiles]);
 
     const registryArchive = useMemo(() => {
-        // Registry entries are considered archived when their status is explicitly set to 'archived'
-        // (or when the linked document has been soft‑deleted). Filter accordingly.
-        return archivedFiles.filter(f => (f.status || '').toLowerCase() === 'archived');
-    }, [archivedFiles]);
+        return archivedRegistry;
+    }, [archivedRegistry]);
 
-    // Filter tickets based on search/type filters locally
+    // Filter tickets based on search/type filters locally and sort LIFO (most recent first)
     const filteredArchivedTickets = useMemo(() => {
         const query = (debouncedArchiveSearch || '').toLowerCase().trim();
-        return archivedTickets.filter(ticket => {
-            const matchesSearch = !query ||
-                (ticket.client_name || '').toLowerCase().includes(query) ||
-                (ticket.ticket_number || '').toLowerCase().includes(query);
-            const matchesType = archiveTypeFilter === 'all' || ticket.purpose === archiveTypeFilter;
-            return matchesSearch && matchesType;
-        });
+        return archivedTickets
+            .filter(ticket => {
+                const matchesSearch = !query ||
+                    (ticket.client_name || '').toLowerCase().includes(query) ||
+                    (ticket.ticket_number || '').toLowerCase().includes(query);
+                const matchesType = archiveTypeFilter === 'all' || ticket.purpose === archiveTypeFilter;
+                return matchesSearch && matchesType;
+            })
+            .sort((a, b) => {
+                const dateA = new Date(a.deleted_at || a.updated_at || 0).getTime();
+                const dateB = new Date(b.deleted_at || b.updated_at || 0).getTime();
+                return dateB - dateA;
+            });
     }, [archivedTickets, debouncedArchiveSearch, archiveTypeFilter]);
 
     const activeArchiveList = useMemo(() => {
@@ -192,19 +279,30 @@ const ArchiveManager = () => {
     };
 
     const restoreArchived = async (fileId) => {
-        const file = archivedFiles.find(f => f.id === fileId);
+        const file = archiveSubTab === 'registry'
+            ? archivedRegistry.find(f => f.id === fileId)
+            : archivedFiles.find(f => f.id === fileId);
+
+        const displayName = file?.name || file?.personName || 'record';
         setConfirmModal({
             isOpen: true,
             title: 'Restore Record',
-            message: `Are you sure you want to restore "${file?.name || 'record'}" to its active state?`,
+            message: `Are you sure you want to restore "${displayName}" to its active state?`,
             type: 'success',
             onConfirm: async () => {
                 setConfirmModal(prev => ({ ...prev, isOpen: false }));
-                runBackgroundTask(`Restoring: ${file?.name}`, async () => {
-                    const res = await fetch(`/api/documents/${fileId}/undo`, { method: 'POST', credentials: 'include' });
+                runBackgroundTask(`Restoring: ${displayName}`, async () => {
+                    const endpoint = archiveSubTab === 'registry'
+                        ? `/api/archive/${file?.type || 'birth'}/${fileId}/restore`
+                        : `/api/documents/${fileId}/undo`;
+                    const res = await fetch(endpoint, { method: 'POST', credentials: 'include' });
                     if (res.ok) {
                         refreshAll();
-                        fetchArchivedFiles(true);
+                        if (archiveSubTab === 'registry') {
+                            fetchArchivedRegistry(true);
+                        } else {
+                            fetchArchivedFiles(true);
+                        }
                         return { success: true, message: 'Record restored successfully' };
                     }
                     throw new Error('Restore failed');
@@ -238,19 +336,30 @@ const ArchiveManager = () => {
     };
 
     const purgeArchived = async (fileId) => {
-        const file = archivedFiles.find(f => f.id === fileId);
+        const file = archiveSubTab === 'registry'
+            ? archivedRegistry.find(f => f.id === fileId)
+            : archivedFiles.find(f => f.id === fileId);
+
+        const displayName = file?.name || file?.personName || 'record';
         setConfirmModal({
             isOpen: true,
             title: 'PERMANENTLY Delete',
-            message: `Are you sure you want to permanently delete "${file?.name || 'record'}"? This action is IRREVERSIBLE and will delete the record and its file from storage.`,
+            message: `Are you sure you want to permanently delete "${displayName}"? This action is IRREVERSIBLE and will delete the record and its file from storage.`,
             type: 'danger',
             onConfirm: async () => {
                 setConfirmModal(prev => ({ ...prev, isOpen: false }));
-                runBackgroundTask(`Purging: ${file?.name}`, async () => {
-                    const res = await fetch(`/api/documents/${fileId}/purge`, { method: 'DELETE', credentials: 'include' });
+                runBackgroundTask(`Purging: ${displayName}`, async () => {
+                    const endpoint = archiveSubTab === 'registry'
+                        ? `/api/archive/${file?.type || 'birth'}/${fileId}`
+                        : `/api/documents/${fileId}/purge`;
+                    const res = await fetch(endpoint, { method: 'DELETE', credentials: 'include' });
                     if (res.ok) {
                         refreshAll();
-                        fetchArchivedFiles(true);
+                        if (archiveSubTab === 'registry') {
+                            fetchArchivedRegistry(true);
+                        } else {
+                            fetchArchivedFiles(true);
+                        }
                         return { success: true, message: 'Record permanently deleted' };
                     }
                     throw new Error('Purge failed');
@@ -271,7 +380,7 @@ const ArchiveManager = () => {
                 setConfirmModal(prev => ({ ...prev, isOpen: false }));
                 runBackgroundTask(`Purging ticket: ${ticket?.ticket_number}`, async () => {
                     const res = await fetch(`/api/tickets/${ticketId}/purge`, { method: 'DELETE', credentials: 'include' });
-                    if (res.ok) {
+                    if (res.ok || res.status === 404) {
                         refreshAll();
                         fetchArchivedTickets(true);
                         return { success: true, message: 'Ticket permanently deleted' };
@@ -297,7 +406,11 @@ const ArchiveManager = () => {
                     let successCount = 0;
                     for (const id of selectedArchiveIds) {
                         try {
-                            const res = await fetch(`/api/documents/${id}/undo`, { method: 'POST', credentials: 'include' });
+                            const rec = archiveSubTab === 'registry' ? archivedRegistry.find(f => f.id === id) : null;
+                            const endpoint = archiveSubTab === 'registry'
+                                ? `/api/archive/${rec?.type || 'birth'}/${id}/restore`
+                                : `/api/documents/${id}/undo`;
+                            const res = await fetch(endpoint, { method: 'POST', credentials: 'include' });
                             if (res.ok) successCount++;
                         } catch (err) {
                             console.error(`Failed to restore ${id}`, err);
@@ -305,7 +418,11 @@ const ArchiveManager = () => {
                     }
                     setSelectedArchiveIds([]);
                     refreshAll();
-                    fetchArchivedFiles(true);
+                    if (archiveSubTab === 'registry') {
+                        fetchArchivedRegistry(true);
+                    } else {
+                        fetchArchivedFiles(true);
+                    }
                     return { success: true, message: `Successfully restored ${successCount} records.` };
                 });
             },
@@ -327,7 +444,11 @@ const ArchiveManager = () => {
                     let successCount = 0;
                     for (const id of selectedArchiveIds) {
                         try {
-                            const res = await fetch(`/api/documents/${id}/purge`, { method: 'DELETE', credentials: 'include' });
+                            const rec = archiveSubTab === 'registry' ? archivedRegistry.find(f => f.id === id) : null;
+                            const endpoint = archiveSubTab === 'registry'
+                                ? `/api/archive/${rec?.type || 'birth'}/${id}`
+                                : `/api/documents/${id}/purge`;
+                            const res = await fetch(endpoint, { method: 'DELETE', credentials: 'include' });
                             if (res.ok) successCount++;
                         } catch (err) {
                             console.error(`Failed to purge ${id}`, err);
@@ -335,7 +456,11 @@ const ArchiveManager = () => {
                     }
                     setSelectedArchiveIds([]);
                     refreshAll();
-                    fetchArchivedFiles(true);
+                    if (archiveSubTab === 'registry') {
+                        fetchArchivedRegistry(true);
+                    } else {
+                        fetchArchivedFiles(true);
+                    }
                     return { success: true, message: `Successfully permanently deleted ${successCount} records.` };
                 });
             },
@@ -343,7 +468,11 @@ const ArchiveManager = () => {
         });
     };
 
-    const showLoading = archiveSubTab === 'tickets' ? isLoadingTickets : isLoadingArchived;
+    const showLoading = archiveSubTab === 'tickets'
+        ? isLoadingTickets
+        : archiveSubTab === 'registry'
+            ? isLoadingRegistry
+            : isLoadingArchived;
 
     return (
         <div className="flex-1 overflow-y-auto p-3.5 sm:p-8 relative z-10 custom-scrollbar">
@@ -412,8 +541,8 @@ const ArchiveManager = () => {
                 <div className="bg-white/70 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-slate-100 flex flex-col overflow-hidden dark:bg-slate-900/80 dark:border-slate-800">
                     {/* Controls Header */}
                     <div className="p-3.5 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 bg-slate-50/40 dark:border-slate-800 dark:bg-slate-900/50">
-                        {/* Subtabs inside the Archive Manager - Responsive 3-column grid */}
-                        <div className="grid grid-cols-3 bg-slate-100 dark:bg-slate-800 p-1 gap-1 rounded-xl sm:rounded-2xl border border-slate-200/50 dark:border-slate-700/50 w-full sm:w-auto">
+                        {/* Subtabs inside the Archive Manager - Responsive 4-column grid */}
+                        <div className="grid grid-cols-4 bg-slate-100 dark:bg-slate-800 p-1 gap-1 rounded-xl sm:rounded-2xl border border-slate-200/50 dark:border-slate-700/50 w-full sm:w-auto">
                             <button
                                 onClick={() => {
                                     setArchiveSubTab('scans');
@@ -453,36 +582,84 @@ const ArchiveManager = () => {
                                 <span className="hidden sm:inline">Ticket Requests</span>
                                 <span className="sm:hidden">Tickets</span> ({filteredArchivedTickets.length})
                             </button>
+                            <button
+                                onClick={() => {
+                                    setArchiveSubTab('activity');
+                                    setSelectedArchiveIds([])
+                                }}
+                                className={`px-2 sm:px-4 py-2 text-[10px] sm:text-xs font-black rounded-lg sm:rounded-xl transition-all cursor-pointer text-center ${archiveSubTab === 'activity'
+                                    ? 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-xs border border-slate-200 dark:border-slate-700'
+                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-slate-700/40'
+                                    }`}
+                            >
+                                <span className="hidden sm:inline">Activity Log</span>
+                                <span className="sm:hidden">Activity</span>
+                            </button>
                         </div>
 
                         {/* Search & Filters */}
                         <div className="grid grid-cols-1 sm:flex sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
                             <div className="relative flex-1 sm:flex-initial">
                                 <MagnifyingGlassIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-                                <input
-                                    value={archiveSearch}
-                                    onChange={e => setArchiveSearch(e.target.value)}
-                                    placeholder="Search Archived Records…"
-                                    className="pl-9 pr-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#d4a574]/30 w-full sm:w-56 font-medium shadow-xs"
-                                />
+                                {archiveSubTab === 'activity' ? (
+                                    <input
+                                        value={activitySearch}
+                                        onChange={e => {
+                                            setActivitySearch(e.target.value);
+                                            setActivityPage(1);
+                                        }}
+                                        placeholder="Search Activity Log…"
+                                        className="pl-9 pr-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#d4a574]/30 w-full sm:w-56 font-medium shadow-xs"
+                                    />
+                                ) : (
+                                    <input
+                                        value={archiveSearch}
+                                        onChange={e => setArchiveSearch(e.target.value)}
+                                        placeholder="Search Archived Records…"
+                                        className="pl-9 pr-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#d4a574]/30 w-full sm:w-56 font-medium shadow-xs"
+                                    />
+                                )}
                             </div>
-                            <select
-                                value={archiveTypeFilter}
-                                onChange={e => setArchiveTypeFilter(e.target.value)}
-                                className="text-xs font-bold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#d4a574]/30 cursor-pointer shadow-xs"
-                            >
-                                <option value="all">All Types</option>
-                                <option value="birth">Birth Certificates</option>
-                                <option value="death">Death Certificates</option>
-                                <option value="marriage">Marriage Licenses</option>
-                            </select>
+                            {archiveSubTab === 'activity' ? (
+                                <select
+                                    value={activityActionFilter}
+                                    onChange={e => {
+                                        setActivityActionFilter(e.target.value);
+                                        setActivityPage(1);
+                                    }}
+                                    className="text-xs font-bold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#d4a574]/30 cursor-pointer shadow-xs"
+                                >
+                                    <option value="all">All Actions</option>
+                                    <option value="Archived">Archived</option>
+                                    <option value="Restored">Restored</option>
+                                    <option value="Purged">Purged</option>
+                                    <option value="Deleted">Deleted</option>
+                                </select>
+                            ) : (
+                                <select
+                                    value={archiveTypeFilter}
+                                    onChange={e => setArchiveTypeFilter(e.target.value)}
+                                    className="text-xs font-bold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#d4a574]/30 cursor-pointer shadow-xs"
+                                >
+                                    <option value="all">All Types</option>
+                                    <option value="birth">Birth Certificates</option>
+                                    <option value="death">Death Certificates</option>
+                                    <option value="marriage">Marriage Licenses</option>
+                                </select>
+                            )}
                             <button
                                 onClick={() => {
-                                    fetchArchivedFiles(true);
-                                    fetchArchivedTickets(true);
+                                    if (archiveSubTab === 'activity') {
+                                        setActivityPage(1);
+                                        fetchActivityLogs();
+                                    } else {
+                                        fetchArchivedFiles(true);
+                                        fetchArchivedTickets(true);
+                                        fetchArchivedRegistry(true);
+                                    }
                                 }}
                                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer shadow-xs"
-                                title="Force refresh archive (bypass cache)"
+                                title="Force refresh (bypass cache)"
                             >
                                 <ArrowPathIcon className="w-3.5 h-3.5" />
                                 <span className="hidden sm:inline">Refresh</span>
@@ -491,27 +668,34 @@ const ArchiveManager = () => {
                     </div>
 
                     {/* Table / List View */}
-                    {showLoading ? (
-                        <SkeletonLoader type="archive" rows={6} />
-                    ) : activeArchiveList.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center p-10 sm:p-16 text-slate-400 dark:text-slate-500 text-center">
-                            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center mb-3 sm:mb-4 border border-slate-100 dark:border-slate-700 shadow-xs">
-                                <TrashIcon className="w-7 h-7 sm:w-8 sm:h-8 text-slate-300 dark:text-slate-600" />
+                    {archiveSubTab !== 'activity' && (
+                        showLoading ? (
+                            <SkeletonLoader type="archive" rows={6} />
+                        ) : activeArchiveList.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center p-10 sm:p-16 text-slate-400 dark:text-slate-500 text-center">
+                                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center mb-3 sm:mb-4 border border-slate-100 dark:border-slate-700 shadow-xs">
+                                    <TrashIcon className="w-7 h-7 sm:w-8 sm:h-8 text-slate-300 dark:text-slate-600" />
+                                </div>
+                                <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
+                                    {archiveSearch ? 'No matching archived records' : 'This section of the archive is empty'}
+                                </p>
+                                <p className="text-xs mt-1 text-slate-400 dark:text-slate-500 max-w-[280px] leading-relaxed mx-auto">
+                                    {archiveSearch
+                                        ? 'Try adjusting your search query or switching category filters.'
+                                        : 'When records are deleted from active lists, they will be temporarily held here.'
+                                    }
+                                </p>
                             </div>
-                            <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
-                                {archiveSearch ? 'No matching archived records' : 'This section of the archive is empty'}
-                            </p>
-                            <p className="text-xs mt-1 text-slate-400 dark:text-slate-500 max-w-[280px] leading-relaxed mx-auto">
-                                {archiveSearch
-                                    ? 'Try adjusting your search query or switching category filters.'
-                                    : 'When records are deleted from active lists, they will be temporarily held here.'
-                                }
-                            </p>
-                        </div>
-                    ) : (
+                        ) : null
+                    )}
+
+                    {/* Records List / Activity Log */}
+                    {(archiveSubTab === 'activity' || (!showLoading && activeArchiveList.length > 0)) && (
                         <>
-                            {/* Desktop Table View (Hidden on mobile) */}
-                            <div className="hidden md:block overflow-x-auto custom-scrollbar w-full">
+                            {archiveSubTab !== 'activity' && (
+                                <>
+                                    {/* Desktop Table View (Hidden on mobile) */}
+                                    <div className="hidden md:block overflow-x-auto custom-scrollbar w-full">
                                 <table className="w-full text-left border-collapse table-auto">
                                     <thead>
                                         <tr className="bg-slate-50/50 dark:bg-slate-950/70 border-b border-slate-100 dark:border-slate-800 text-slate-400 dark:text-slate-400 text-[10px] font-black uppercase tracking-wider">
@@ -529,6 +713,7 @@ const ArchiveManager = () => {
                                             <th className="px-4 py-4">Type</th>
                                             <th className="px-4 py-4">{archiveSubTab === 'tickets' ? 'Status' : 'Encoder'}</th>
                                             <th className="px-4 py-4">{archiveSubTab === 'tickets' ? 'Archived At' : 'Deleted At'}</th>
+                                            <th className="px-4 py-4">Deleted By</th>
                                             <th className="px-6 py-4 text-right w-36">Actions</th>
                                         </tr>
                                     </thead>
@@ -581,6 +766,9 @@ const ArchiveManager = () => {
                                                                 ? new Date(ticket.deleted_at).toLocaleString()
                                                                 : new Date(ticket.updated_at).toLocaleString()
                                                             }
+                                                        </td>
+                                                        <td className="px-4 py-4 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                                            {ticket.deleted_by || 'System'}
                                                         </td>
                                                         <td className="px-6 py-4 text-right">
                                                             <div className="flex items-center justify-end gap-2">
@@ -641,6 +829,9 @@ const ArchiveManager = () => {
                                                     <td className="px-4 py-4 text-xs font-bold font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                                                         {new Date(file.deleted_at).toLocaleString()}
                                                     </td>
+                                                    <td className="px-4 py-4 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                                        {file.deleted_by || 'System'}
+                                                    </td>
                                                     <td className="px-6 py-4 text-right">
                                                         <div className="flex items-center justify-end gap-2">
                                                             <button
@@ -669,9 +860,103 @@ const ArchiveManager = () => {
                                     </tbody>
                                 </table>
                             </div>
+                                </>
+                            )}
 
-                            {/* Mobile Card View (Zero horizontal scrollbars) */}
-                            <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+                            {/* Activity Log Table */}
+                            {archiveSubTab === 'activity' ? (
+                                <div>
+                                    <div className="p-4 sm:p-8 overflow-x-auto dark:text-slate-200">
+                                        {isLoadingActivity ? (
+                                            <SkeletonLoader type="archive" rows={6} />
+                                        ) : activityLogs.length === 0 ? (
+                                            <div className="flex flex-col items-center justify-center p-10 sm:p-16 text-slate-400 dark:text-slate-500 text-center">
+                                                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center mb-3 sm:mb-4 border border-slate-100 dark:border-slate-700 shadow-xs">
+                                                    <TrashIcon className="w-7 h-7 sm:w-8 sm:h-8 text-slate-300 dark:text-slate-600" />
+                                                </div>
+                                                <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
+                                                    {activitySearch ? 'No matching activity' : 'No activity logged yet'}
+                                                </p>
+                                                <p className="text-xs mt-1 text-slate-400 dark:text-slate-500 max-w-[280px] leading-relaxed mx-auto">
+                                                    {activitySearch
+                                                        ? 'Try adjusting your search query or switching action filters.'
+                                                        : 'When records are deleted, restored, or purged from the archive manager, they will be logged here.'}
+                                                </p>
+                                            </div>
+                                        ) : (
+                                            <table className="w-full text-left border-collapse table-auto">
+                                                <thead>
+                                                    <tr className="bg-slate-50/50 dark:bg-slate-950/70 border-b border-slate-100 dark:border-slate-800 text-slate-400 dark:text-slate-400 text-[10px] font-black uppercase tracking-wider">
+                                                        <th className="px-4 py-4">Action</th>
+                                                        <th className="px-4 py-4">Record Type</th>
+                                                        <th className="px-4 py-4">Record ID</th>
+                                                        <th className="px-4 py-4">Details</th>
+                                                        <th className="px-4 py-4">Performed By</th>
+                                                        <th className="px-4 py-4 text-right">Timestamp</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200">
+                                                    {activityLogs.map(log => (
+                                                        <tr key={log.id} className="hover:bg-slate-50/40 dark:hover:bg-slate-800/40 transition-colors group">
+                                                            <td className="px-4 py-4">
+                                                                <span className={`px-2 py-0.5 text-[9px] font-semibold rounded uppercase tracking-wide ${log.action === 'Purged'
+                                                                    ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200'
+                                                                    : log.action === 'Restored'
+                                                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200'
+                                                                        : log.action === 'Archived'
+                                                                            ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300 border-indigo-200'
+                                                                            : 'bg-slate-100 text-slate-800 dark:bg-slate-900/40 dark:text-slate-400 border-slate-200'
+                                                                }`}>
+                                                                    {log.action}
+                                                                </span>
+                                                            </td>
+                                                            <td className="px-4 py-4">
+                                                                <span className="text-[10px] font-black px-1 py-0.5 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-300 border border-slate-100 dark:border-slate-700 rounded-md uppercase tracking-wide">
+                                                                    {log.record_type}
+                                                                </span>
+                                                            </td>
+                                                            <td className="px-4 py-4 text-xs font-bold font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                                                                {log.record_id}
+                                                            </td>
+                                                            <td className="px-4 py-4 text-xs font-semibold text-slate-500 dark:text-slate-400 truncate" title={log.details}>
+                                                                {log.details}
+                                                            </td>
+                                                            <td className="px-4 py-4 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                                                {log.user_name || 'System'}
+                                                            </td>
+                                                            <td className="px-4 py-4 text-xs font-bold font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                                                                {new Date(log.created_at).toLocaleString()}
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        )}
+                                    </div>
+
+                                    {/* Activity Log Pagination */}
+                                    {activityLogs.length > 0 && (
+                                        <Pagination
+                                            currentPage={activityPage}
+                                            totalItems={isLoadingActivity ? 0 : activityLogs.length + (activityLogs.length % activityPageSize || 0)}
+                                            pageSize={activityPageSize}
+                                            onPageChange={(p) => {
+                                                setActivityPage(p);
+                                                fetchActivityLogs();
+                                            }}
+                                            onPageSizeChange={(s) => {
+                                                setActivityPageSize(s);
+                                                setActivityPage(1);
+                                                fetchActivityLogs();
+                                            }}
+                                            itemLabel="activity log entries"
+                                        />
+                                    )}
+                                </div>
+                            ) : null}
+                            {archiveSubTab !== 'activity' && (
+                                <>
+                                    <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
                                 {archiveSubTab === 'tickets' ? (
                                     paginatedArchiveList.map(ticket => {
                                         let ticketDetails = ticket.details || {};
@@ -733,6 +1018,9 @@ const ArchiveManager = () => {
                                                     <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
                                                         {ticket.deleted_at ? new Date(ticket.deleted_at).toLocaleString() : new Date(ticket.updated_at).toLocaleString()}
                                                     </p>
+                                                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
+                                                        Deleted By: {ticket.deleted_by || 'System'}
+                                                    </p>
                                                 </div>
                                             </div>
                                         );
@@ -787,6 +1075,9 @@ const ArchiveManager = () => {
                                                 <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
                                                     {new Date(file.deleted_at).toLocaleString()}
                                                 </p>
+                                                <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
+                                                    Deleted By: {file.deleted_by || 'System'}
+                                                </p>
                                             </div>
                                         </div>
                                     ))
@@ -805,6 +1096,8 @@ const ArchiveManager = () => {
                                 }}
                                 itemLabel="archived records"
                             />
+                                </>
+                            )}
                         </>
                     )}
                 </div>

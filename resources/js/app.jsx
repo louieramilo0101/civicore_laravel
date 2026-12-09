@@ -20,22 +20,22 @@ import Layout from './components/Layout.jsx';
 // is matched. Layout is eagerly imported so the sidebar + topbar render
 // instantly on navigation; only the page content is Suspense-bound.
 // This keeps the landing page bundle tiny (~20KB instead of ~2MB).
-const Landing               = React.lazy(() => import('./components/Landing.jsx'));
-const Login                 = React.lazy(() => import('./components/Login.jsx'));
-const Dashboard             = React.lazy(() => import('./components/Dashboard.jsx'));
-const Documents             = React.lazy(() => import('./components/Documents.jsx'));
-const Reports               = React.lazy(() => import('./components/Reports.jsx'));
-const ArchiveManager        = React.lazy(() => import('./components/ArchiveManager.jsx'));
-const Registry              = React.lazy(() => import('./components/Registry.jsx'));
-const Mapping               = React.lazy(() => import('./components/Mapping.jsx'));
-const Accounts              = React.lazy(() => import('./components/Accounts.jsx'));
-const Backups               = React.lazy(() => import('./components/Backups.jsx'));
-const Announcements         = React.lazy(() => import('./components/Announcements.jsx'));
-const AboutPortal           = React.lazy(() => import('./components/AboutPortal.jsx'));
-const DigitalServices       = React.lazy(() => import('./components/DigitalServices.jsx'));
-const ContactDirectory      = React.lazy(() => import('./components/ContactDirectory.jsx'));
-const Ticketing             = React.lazy(() => import('./components/Ticketing.jsx'));
-const RumDashboard          = React.lazy(() => import('./components/RumDashboard.jsx'));
+const Landing = React.lazy(() => import('./components/Landing.jsx'));
+const Login = React.lazy(() => import('./components/Login.jsx'));
+const Dashboard = React.lazy(() => import('./components/Dashboard.jsx'));
+const Documents = React.lazy(() => import('./components/Documents.jsx'));
+const Reports = React.lazy(() => import('./components/Reports.jsx'));
+const ArchiveManager = React.lazy(() => import('./components/ArchiveManager.jsx'));
+const Registry = React.lazy(() => import('./components/Registry.jsx'));
+const Mapping = React.lazy(() => import('./components/Mapping.jsx'));
+const Accounts = React.lazy(() => import('./components/Accounts.jsx'));
+const Backups = React.lazy(() => import('./components/Backups.jsx'));
+const Announcements = React.lazy(() => import('./components/Announcements.jsx'));
+const AboutPortal = React.lazy(() => import('./components/AboutPortal.jsx'));
+const DigitalServices = React.lazy(() => import('./components/DigitalServices.jsx'));
+const ContactDirectory = React.lazy(() => import('./components/ContactDirectory.jsx'));
+const Ticketing = React.lazy(() => import('./components/Ticketing.jsx'));
+const RumDashboard = React.lazy(() => import('./components/RumDashboard.jsx'));
 const PublicRestrictedNotice = React.lazy(() => import('./components/PublicRestrictedNotice.jsx'));
 
 // Preloads every route chunk in the background after the first paint so
@@ -65,7 +65,7 @@ function usePreloadChunks() {
     React.useEffect(() => {
         // Wait for the first paint so we don't compete with the initial render.
         const id = requestAnimationFrame(() => {
-            LAZY_CHUNKS.forEach((loader) => loader().catch(() => {/* ignore */}));
+            LAZY_CHUNKS.forEach((loader) => loader().catch(() => {/* ignore */ }));
         });
         return () => cancelAnimationFrame(id);
     }, []);
@@ -216,15 +216,15 @@ function App() {
                             <ScrollToTop />
                             <SettingsModal />
                             <Routes>
-                                <Route path="/"         element={<PublicLayout><Suspense fallback={<RouteFallback />}><Landing /></Suspense></PublicLayout>} />
-                                <Route path="/about"    element={<PublicLayout><Suspense fallback={<RouteFallback />}><AboutPortal /></Suspense></PublicLayout>} />
+                                <Route path="/" element={<PublicLayout><Suspense fallback={<RouteFallback />}><Landing /></Suspense></PublicLayout>} />
+                                <Route path="/about" element={<PublicLayout><Suspense fallback={<RouteFallback />}><AboutPortal /></Suspense></PublicLayout>} />
                                 <Route path="/services" element={<PublicLayout><Suspense fallback={<RouteFallback />}><DigitalServices /></Suspense></PublicLayout>} />
-                                <Route path="/contact"  element={<PublicLayout><Suspense fallback={<RouteFallback />}><ContactDirectory /></Suspense></PublicLayout>} />
+                                <Route path="/contact" element={<PublicLayout><Suspense fallback={<RouteFallback />}><ContactDirectory /></Suspense></PublicLayout>} />
                                 <Route path="/ticket-request" element={<PublicLayout><Suspense fallback={<RouteFallback />}><Ticketing mode="portal" /></Suspense></PublicLayout>} />
                                 <Route path="/ticket-status/:token" element={<PublicLayout><Suspense fallback={<RouteFallback />}><Ticketing mode="status" /></Suspense></PublicLayout>} />
                                 <Route path="/ticket/:token" element={<PublicLayout><Suspense fallback={<RouteFallback />}><Ticketing mode="status" /></Suspense></PublicLayout>} />
-                                <Route path="/login"    element={<Suspense fallback={<RouteFallback />}><PublicRestrictedNotice /></Suspense>} />
-                                <Route path="*"         element={<Suspense fallback={<RouteFallback />}><PublicRestrictedNotice /></Suspense>} />
+                                <Route path="/login" element={<Suspense fallback={<RouteFallback />}><PublicRestrictedNotice /></Suspense>} />
+                                <Route path="*" element={<Suspense fallback={<RouteFallback />}><PublicRestrictedNotice /></Suspense>} />
                             </Routes>
                         </BrowserRouter>
                     </ModalProvider>
@@ -242,105 +242,105 @@ function App() {
                         <SettingsModal />
                         <SessionExpiryListener />
                         <Routes>
-                        {/* ── Public ─────────────────────────────────────────── */}
-                        <Route path="/"         element={<PublicLayout><Suspense fallback={<RouteFallback />}><Landing /></Suspense></PublicLayout>} />
-                        <Route path="/about"    element={<PublicLayout><Suspense fallback={<RouteFallback />}><AboutPortal /></Suspense></PublicLayout>} />
-                        <Route path="/services" element={<PublicLayout><Suspense fallback={<RouteFallback />}><DigitalServices /></Suspense></PublicLayout>} />
-                        <Route path="/contact"  element={<PublicLayout><Suspense fallback={<RouteFallback />}><ContactDirectory /></Suspense></PublicLayout>} />
-                        <Route path="/ticket-request" element={<PublicLayout><Suspense fallback={<RouteFallback />}><Ticketing mode="portal" /></Suspense></PublicLayout>} />
-                        <Route path="/ticket-status/:token" element={<PublicLayout><Suspense fallback={<RouteFallback />}><Ticketing mode="status" /></Suspense></PublicLayout>} />
-                        <Route path="/ticket/:token" element={<PublicLayout><Suspense fallback={<RouteFallback />}><Ticketing mode="status" /></Suspense></PublicLayout>} />
-                        <Route path="/login"    element={
-                            <AuthRedirect>
-                                <Suspense fallback={<RouteFallback />}><Login /></Suspense>
-                            </AuthRedirect>
-                        } />
+                            {/* ── Public ─────────────────────────────────────────── */}
+                            <Route path="/" element={<PublicLayout><Suspense fallback={<RouteFallback />}><Landing /></Suspense></PublicLayout>} />
+                            <Route path="/about" element={<PublicLayout><Suspense fallback={<RouteFallback />}><AboutPortal /></Suspense></PublicLayout>} />
+                            <Route path="/services" element={<PublicLayout><Suspense fallback={<RouteFallback />}><DigitalServices /></Suspense></PublicLayout>} />
+                            <Route path="/contact" element={<PublicLayout><Suspense fallback={<RouteFallback />}><ContactDirectory /></Suspense></PublicLayout>} />
+                            <Route path="/ticket-request" element={<PublicLayout><Suspense fallback={<RouteFallback />}><Ticketing mode="portal" /></Suspense></PublicLayout>} />
+                            <Route path="/ticket-status/:token" element={<PublicLayout><Suspense fallback={<RouteFallback />}><Ticketing mode="status" /></Suspense></PublicLayout>} />
+                            <Route path="/ticket/:token" element={<PublicLayout><Suspense fallback={<RouteFallback />}><Ticketing mode="status" /></Suspense></PublicLayout>} />
+                            <Route path="/login" element={
+                                <AuthRedirect>
+                                    <Suspense fallback={<RouteFallback />}><Login /></Suspense>
+                                </AuthRedirect>
+                            } />
 
-                        {/* ── Protected ──────────────────────────────────────── */}
-                        {/* Dashboard — Admin + SuperAdmin */}
-                        <Route path="/dashboard" element={
-                            <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']}>
-                                <Layout><Suspense fallback={<ContentFallback />}><Dashboard /></Suspense></Layout>
-                            </ProtectedRoute>
-                        } />
+                            {/* ── Protected ──────────────────────────────────────── */}
+                            {/* Dashboard — Admin + SuperAdmin */}
+                            <Route path="/dashboard" element={
+                                <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']}>
+                                    <Layout><Suspense fallback={<ContentFallback />}><Dashboard /></Suspense></Layout>
+                                </ProtectedRoute>
+                            } />
 
-                        {/* Documents — all authenticated */}
-                        <Route path="/documents" element={
-                            <ProtectedRoute>
-                                <Layout><Suspense fallback={<ContentFallback />}><Documents /></Suspense></Layout>
-                            </ProtectedRoute>
-                        } />
+                            {/* Documents — all authenticated */}
+                            <Route path="/documents" element={
+                                <ProtectedRoute>
+                                    <Layout><Suspense fallback={<ContentFallback />}><Documents /></Suspense></Layout>
+                                </ProtectedRoute>
+                            } />
 
-                        {/* Export Reports — Admin + SuperAdmin */}
-                        <Route path="/reports" element={
-                            <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']}>
-                                <Layout><Suspense fallback={<ContentFallback />}><Reports /></Suspense></Layout>
-                            </ProtectedRoute>
-                        } />
+                            {/* Export Reports — Admin + SuperAdmin */}
+                            <Route path="/reports" element={
+                                <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']}>
+                                    <Layout><Suspense fallback={<ContentFallback />}><Reports /></Suspense></Layout>
+                                </ProtectedRoute>
+                            } />
 
-                        {/* Registry Database — Admin + SuperAdmin */}
-                        <Route path="/registry" element={
-                            <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']}>
-                                <Layout><Suspense fallback={<ContentFallback />}><Registry /></Suspense></Layout>
-                            </ProtectedRoute>
-                        } />
+                            {/* Registry Database — Admin + SuperAdmin */}
+                            <Route path="/registry" element={
+                                <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']}>
+                                    <Layout><Suspense fallback={<ContentFallback />}><Registry /></Suspense></Layout>
+                                </ProtectedRoute>
+                            } />
 
-                        {/* Archive Manager — Admin + SuperAdmin */}
-                        <Route path="/archive" element={
-                            <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']}>
-                                <Layout><Suspense fallback={<ContentFallback />}><ArchiveManager /></Suspense></Layout>
-                            </ProtectedRoute>
-                        } />
+                            {/* Archive Manager — SuperAdmin Only */}
+                            <Route path="/archive" element={
+                                <ProtectedRoute allowedRoles={['SuperAdmin']}>
+                                    <Layout><Suspense fallback={<ContentFallback />}><ArchiveManager /></Suspense></Layout>
+                                </ProtectedRoute>
+                            } />
 
-                        {/* Tickets Queue — Admin + SuperAdmin */}
-                        <Route path="/tickets" element={
-                            <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']}>
-                                <Layout><Suspense fallback={<ContentFallback />}><Ticketing mode="staff" /></Suspense></Layout>
-                            </ProtectedRoute>
-                        } />
+                            {/* Tickets Queue — Admin + SuperAdmin */}
+                            <Route path="/tickets" element={
+                                <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']}>
+                                    <Layout><Suspense fallback={<ContentFallback />}><Ticketing mode="staff" /></Suspense></Layout>
+                                </ProtectedRoute>
+                            } />
 
-                        {/* Mapping — SuperAdmin, Admin, Staff */}
-                        <Route path="/mapping" element={
-                            <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin', 'Staff']}>
-                                <Layout><Suspense fallback={<ContentFallback />}><Mapping /></Suspense></Layout>
-                            </ProtectedRoute>
-                        } />
+                            {/* Mapping — SuperAdmin, Admin, Staff */}
+                            <Route path="/mapping" element={
+                                <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin', 'Staff']}>
+                                    <Layout><Suspense fallback={<ContentFallback />}><Mapping /></Suspense></Layout>
+                                </ProtectedRoute>
+                            } />
 
-                        {/* Announcements — Admin + SuperAdmin */}
-                        <Route path="/announcements" element={
-                            <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']}>
-                                <Layout><Suspense fallback={<ContentFallback />}><Announcements /></Suspense></Layout>
-                            </ProtectedRoute>
-                        } />
+                            {/* Announcements — Admin + SuperAdmin */}
+                            <Route path="/announcements" element={
+                                <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']}>
+                                    <Layout><Suspense fallback={<ContentFallback />}><Announcements /></Suspense></Layout>
+                                </ProtectedRoute>
+                            } />
 
-                        {/* Accounts — all authenticated (filtered inside component by role) */}
-                        <Route path="/accounts" element={
-                            <ProtectedRoute>
-                                <Layout><Suspense fallback={<ContentFallback />}><Accounts /></Suspense></Layout>
-                            </ProtectedRoute>
-                        } />
+                            {/* Accounts — all authenticated (filtered inside component by role) */}
+                            <Route path="/accounts" element={
+                                <ProtectedRoute>
+                                    <Layout><Suspense fallback={<ContentFallback />}><Accounts /></Suspense></Layout>
+                                </ProtectedRoute>
+                            } />
 
-                        {/* System Backup & Recovery — SuperAdmin only */}
-                        <Route path="/backups" element={
-                            <ProtectedRoute allowedRoles={['SuperAdmin']}>
-                                <Layout><Suspense fallback={<ContentFallback />}><Backups /></Suspense></Layout>
-                            </ProtectedRoute>
-                        } />
+                            {/* System Backup & Recovery — SuperAdmin only */}
+                            <Route path="/backups" element={
+                                <ProtectedRoute allowedRoles={['SuperAdmin']}>
+                                    <Layout><Suspense fallback={<ContentFallback />}><Backups /></Suspense></Layout>
+                                </ProtectedRoute>
+                            } />
 
-                        {/* Real User Monitoring — SuperAdmin only */}
-                        <Route path="/rum" element={
-                            <ProtectedRoute allowedRoles={['SuperAdmin']}>
-                                <Layout><Suspense fallback={<ContentFallback />}><RumDashboard /></Suspense></Layout>
-                            </ProtectedRoute>
-                        } />
+                            {/* Real User Monitoring — SuperAdmin only */}
+                            <Route path="/rum" element={
+                                <ProtectedRoute allowedRoles={['SuperAdmin']}>
+                                    <Layout><Suspense fallback={<ContentFallback />}><RumDashboard /></Suspense></Layout>
+                                </ProtectedRoute>
+                            } />
 
-                        {/* Fallback */}
-                        <Route path="*" element={<Navigate to="/" replace />} />
-                    </Routes>
-                </BrowserRouter>
-            </ModalProvider>
-        </DataProvider>
-    </AccessibilityProvider>
+                            {/* Fallback */}
+                            <Route path="*" element={<Navigate to="/" replace />} />
+                        </Routes>
+                    </BrowserRouter>
+                </ModalProvider>
+            </DataProvider>
+        </AccessibilityProvider>
     );
 }
 

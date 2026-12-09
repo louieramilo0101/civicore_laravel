@@ -1417,7 +1417,7 @@ const OcrFormPanel = ({ file, docType, ocrResult, onSave, onClose, onMinimize, o
                         <div className="flex-1 min-w-0">
                             <p className={`text-sm font-black ${errors._type || typeMismatch ? 'text-rose-700' : 'text-amber-800'}`}>
                                 {typeMismatch
-                                    ? 'Wrong certificate type detected'
+                                    ? 'Wrong certificate category detected'
                                     : errors._type ? 'Document type required before saving' : 'Document type could not be auto-detected'}
                             </p>
                             <p className={`text-xs font-medium mt-0.5 ${errors._type || typeMismatch ? 'text-rose-500' : 'text-amber-600'}`}>

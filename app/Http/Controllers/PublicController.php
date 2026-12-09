@@ -23,7 +23,14 @@ class PublicController extends Controller
                 ->get()
                 ->pluck('value', 'key');
             
+            $now = now();
             $announcements = Announcement::where('is_active', true)
+                ->where(function ($q) use ($now) {
+                    $q->whereNull('starts_at')->orWhere('starts_at', '<=', $now);
+                })
+                ->where(function ($q) use ($now) {
+                    $q->whereNull('ends_at')->orWhere('ends_at', '>=', $now);
+                })
                 ->orderBy('created_at', 'desc')
                 ->get();
 

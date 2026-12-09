@@ -77,6 +77,41 @@ const Accounts = () => {
     const [ocrStatusInfo, setOcrStatusInfo] = useState(null);
     const [isCheckingOcr, setIsCheckingOcr] = useState(false);
 
+    // ── Activity Log ──────────────────────────────────────────────────────────
+    const [showActivityLog, setShowActivityLog] = useState(false);
+    const [activityLogs, setActivityLogs] = useState([]);
+    const [activityLoading, setActivityLoading] = useState(false);
+    const [activitySearch, setActivitySearch] = useState('');
+    const [activityActionFilter, setActivityActionFilter] = useState('');
+
+    const fetchActivityLogs = async (search = activitySearch, actionFilter = activityActionFilter) => {
+        setActivityLoading(true);
+        try {
+            const params = new URLSearchParams();
+            if (search) params.set('search', search);
+            if (actionFilter) params.set('action', actionFilter);
+            const res = await fetch(`/api/accounts/activity-logs?${params}`, { credentials: 'include' });
+            const data = await res.json();
+            setActivityLogs(Array.isArray(data) ? data : []);
+        } catch (e) {
+            console.error('Failed to fetch account activity logs:', e);
+        } finally {
+            setActivityLoading(false);
+        }
+    };
+
+    const ACTION_BADGE = {
+        'Logged In':         'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+        'Logged Out':        'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+        'Password Changed':  'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+        'Profile Updated':   'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+        'Account Created':   'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
+        'Role Changed':      'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
+        'Account Disabled':  'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+        'Account Re-enabled':'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300',
+        'Account Deleted':   'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
+    };
+
     const fetchSettings = async () => {
         try {
             const res = await fetch('/api/settings', { credentials: 'include' });
@@ -724,6 +759,17 @@ const Accounts = () => {
                         <UserIcon className="w-4 h-4" />
                         {selectedUser ? selectedUser.name.split(' ')[0] : 'Account Details'}
                     </button>
+                    <button
+                        type="button"
+                        onClick={() => { setMobileTab('activity'); setShowActivityLog(true); fetchActivityLogs(); }}
+                        className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 ${mobileTab === 'activity'
+                                ? 'bg-white text-slate-800 shadow-sm'
+                                : 'text-slate-500 hover:text-slate-700'
+                            }`}
+                    >
+                        <ChartBarIcon className="w-4 h-4" />
+                        Activity
+                    </button>
                 </div>
             )}
 
@@ -993,6 +1039,133 @@ const Accounts = () => {
                     {/* End Right Panel */}
                 </motion.div>
             </div>
+
+            {/* ── Account Activity Log (SuperAdmin only) ───────────────────── */}
+            {JSON.parse(sessionStorage.getItem('user') || '{}').role === 'SuperAdmin' && (
+                <motion.div
+                    variants={itemVariants}
+                    className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden text-slate-800 dark:text-slate-100"
+                >
+                    {/* Header */}
+                    <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40">
+                        <div className="flex items-center gap-2.5">
+                            <ChartBarIcon className="w-5 h-5 text-[#d4a574]" />
+                            <h3 className="text-sm font-black text-slate-800 dark:text-slate-100 uppercase tracking-wider">Account Activity Log</h3>
+                            {activityLogs.length > 0 && (
+                                <span className="text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full">
+                                    {activityLogs.length}
+                                </span>
+                            )}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (!showActivityLog) {
+                                    setShowActivityLog(true);
+                                    fetchActivityLogs();
+                                } else {
+                                    setShowActivityLog(false);
+                                }
+                            }}
+                            className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#d4a574] transition-colors cursor-pointer"
+                        >
+                            {showActivityLog ? (
+                                <><XMarkIcon className="w-4 h-4" /> Hide</>
+                            ) : (
+                                <><ChartBarIcon className="w-4 h-4" /> View Log</>
+                            )}
+                        </button>
+                    </div>
+
+                    {showActivityLog && (
+                        <div className="p-4 space-y-3">
+                            {/* Filters */}
+                            <div className="flex flex-col sm:flex-row gap-2">
+                                <input
+                                    type="text"
+                                    placeholder="Search by name or details…"
+                                    value={activitySearch}
+                                    onChange={(e) => {
+                                        setActivitySearch(e.target.value);
+                                        fetchActivityLogs(e.target.value, activityActionFilter);
+                                    }}
+                                    className="flex-1 px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#d4a574]/30 focus:border-[#d4a574] transition-all"
+                                />
+                                <select
+                                    value={activityActionFilter}
+                                    onChange={(e) => {
+                                        setActivityActionFilter(e.target.value);
+                                        fetchActivityLogs(activitySearch, e.target.value);
+                                    }}
+                                    className="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#d4a574]/30 focus:border-[#d4a574] transition-all cursor-pointer"
+                                >
+                                    <option value="">All Actions</option>
+                                    <option value="Logged In">Logged In</option>
+                                    <option value="Logged Out">Logged Out</option>
+                                    <option value="Password Changed">Password Changed</option>
+                                    <option value="Profile Updated">Profile Updated</option>
+                                    <option value="Account Created">Account Created</option>
+                                    <option value="Role Changed">Role Changed</option>
+                                    <option value="Account Disabled">Account Disabled</option>
+                                    <option value="Account Re-enabled">Account Re-enabled</option>
+                                    <option value="Account Deleted">Account Deleted</option>
+                                </select>
+                                <button
+                                    type="button"
+                                    onClick={() => fetchActivityLogs(activitySearch, activityActionFilter)}
+                                    className="px-4 py-2 text-xs font-bold bg-slate-900 dark:bg-slate-700 text-white rounded-xl hover:bg-slate-800 dark:hover:bg-slate-600 transition-all cursor-pointer flex items-center gap-1.5"
+                                >
+                                    <ArrowPathIcon className="w-3.5 h-3.5" /> Refresh
+                                </button>
+                            </div>
+
+                            {/* Log Table */}
+                            {activityLoading ? (
+                                <div className="flex items-center justify-center py-12 text-slate-400 text-sm">Loading…</div>
+                            ) : activityLogs.length === 0 ? (
+                                <div className="flex flex-col items-center justify-center py-12 text-center">
+                                    <ChartBarIcon className="w-10 h-10 text-slate-200 dark:text-slate-700 mb-3" />
+                                    <p className="text-sm font-bold text-slate-400">No activity logs found.</p>
+                                    <p className="text-xs text-slate-400 mt-1">Account events will appear here as they happen.</p>
+                                </div>
+                            ) : (
+                                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                                    <table className="w-full text-xs">
+                                        <thead>
+                                            <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">
+                                                <th className="text-left px-4 py-2.5 font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">Date & Time</th>
+                                                <th className="text-left px-4 py-2.5 font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">Actor</th>
+                                                <th className="text-left px-4 py-2.5 font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">Action</th>
+                                                <th className="text-left px-4 py-2.5 font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">Details</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                            {activityLogs.map((log) => (
+                                                <tr key={log.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                                                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap font-mono">
+                                                        {new Date(log.created_at).toLocaleString('en-PH', {
+                                                            month: 'short', day: '2-digit', year: 'numeric',
+                                                            hour: '2-digit', minute: '2-digit', second: '2-digit',
+                                                            hour12: true,
+                                                        })}
+                                                    </td>
+                                                    <td className="px-4 py-3 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">{log.user_name}</td>
+                                                    <td className="px-4 py-3 whitespace-nowrap">
+                                                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${ACTION_BADGE[log.action] || 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+                                                            {log.action}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400 max-w-xs truncate" title={log.details || ''}>{log.details || '—'}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </motion.div>
+            )}
 
             {/* Add User Modal */}
             {isAddUserModalOpen && (

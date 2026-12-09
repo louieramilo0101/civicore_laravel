@@ -28,6 +28,7 @@ class RegistryMarriage extends Model
         'document_id',
         'archived_at',
         'archive_reason',
+        'deleted_by',
     ];
 
     protected $casts = [

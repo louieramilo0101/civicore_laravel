@@ -243,6 +243,62 @@ def format_duration(seconds: float) -> str:
         return f"{mins}m {secs:.2f}s"
     return f"{seconds:.2f}s"
 
+def _get_ocr_space_key() -> str:
+    key = os.environ.get("OCR_SPACE_API_KEY", "").strip()
+    if key:
+        return key
+    env_path = Path(__file__).resolve().parent / '.env'
+    if env_path.exists():
+        with open(env_path, 'r', encoding='utf-8') as f:
+            for line in f:
+                line_s = line.strip()
+                if line_s.startswith('OCR_SPACE_API_KEY='):
+                    return line_s.split('=', 1)[1].strip().strip('"').strip("'")
+    return ""
+
+
+def _call_ocr_space(img_obj, api_key: str) -> str:
+    """Send a PIL Image to OCR.space (compressed under 950KB) and return plain text."""
+    import io
+    import base64
+    import urllib.request
+    import urllib.parse
+
+    work_img = img_obj.convert('RGB') if img_obj.mode != 'RGB' else img_obj.copy()
+    quality = 85
+    buf = io.BytesIO()
+    while True:
+        buf.seek(0)
+        buf.truncate(0)
+        work_img.save(buf, format='JPEG', quality=quality)
+        if buf.tell() <= 950 * 1024 or quality <= 40:
+            break
+        quality -= 15
+        if quality <= 40 and buf.tell() > 950 * 1024:
+            w, h = work_img.size
+            work_img = work_img.resize((int(w * 0.8), int(h * 0.8)))
+
+    b64_str = base64.b64encode(buf.getvalue()).decode('ascii')
+    payload = urllib.parse.urlencode({
+        'apikey': api_key,
+        'base64Image': f'data:image/jpeg;base64,{b64_str}',
+        'language': 'eng',
+        'OCREngine': '2',
+        'scale': 'true',
+    }).encode('utf-8')
+
+    req = urllib.request.Request('https://api.ocr.space/parse/image', data=payload, method='POST')
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        res_data = json.loads(resp.read().decode('utf-8'))
+
+    if res_data.get('IsErroredOnProcessing'):
+        err = res_data.get('ErrorMessage') or 'OCR.space processing error'
+        raise RuntimeError(str(err))
+
+    parsed_results = res_data.get('ParsedResults') or []
+    return "\n".join(r.get('ParsedText', '') for r in parsed_results).strip()
+
+
 key_cooldowns = {}
 current_key_index = 0
 
@@ -640,6 +696,26 @@ def process_ocr_gemini(data: dict):
         active_keys = [(idx, k) for idx, k in enumerate(api_keys) if idx not in key_cooldowns]
 
         if not active_keys:
+            ocr_space_key = _get_ocr_space_key()
+            if ocr_space_key and img is not None:
+                print("All Gemini API keys on cooldown. Falling back to OCR.space...")
+                try:
+                    t_infer_start_fb = time.perf_counter()
+                    ocr_space_text = _call_ocr_space(img, ocr_space_key)
+                    t_total_fb = time.perf_counter() - t_start
+                    return {
+                        "success": True,
+                        "text": ocr_space_text,
+                        "detected_type": doc_type,
+                        "extracted_fields": {},
+                        "engine_used": "ocr.space",
+                        "quick_fill_used": False,
+                        "image_token_cost": 0,
+                        "processing_time_seconds": round(t_total_fb, 2),
+                    }
+                except Exception as fb_err:
+                    print(f"OCR.space fallback failed: {fb_err}")
+
             # If all keys are on cooldown, DO NOT time.sleep() inside serialize_processing!
             earliest_idx = min(key_cooldowns, key=key_cooldowns.get)
             wait_secs = max(1, int(math.ceil(key_cooldowns[earliest_idx] - now)))
@@ -663,8 +739,8 @@ def process_ocr_gemini(data: dict):
             start_idx = current_key_index % len(active_keys)
             keys_to_try = active_keys[start_idx:] + active_keys[:start_idx]
 
-        primary_model = configured_model or "gemini-2.5-flash"
-        candidates = [primary_model, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+        primary_model = configured_model or "gemini-4-hydrogen"
+        candidates = [primary_model, "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-2.5-flash"]
         models_to_try = list(dict.fromkeys(candidates))
         engine_used = primary_model
 
@@ -685,8 +761,8 @@ def process_ocr_gemini(data: dict):
                         break
                     except Exception as model_err:
                         err_str = str(model_err)
-                        if ('503' in err_str or 'UNAVAILABLE' in err_str or '404' in err_str or 'NOT_FOUND' in err_str) and model_name != models_to_try[-1]:
-                            print(f"Model {model_name} unavailable. Retrying with fallback model version...")
+                        if ('429' in err_str or 'RESOURCE_EXHAUSTED' in err_str or '503' in err_str or 'UNAVAILABLE' in err_str or '404' in err_str or 'NOT_FOUND' in err_str) and model_name != models_to_try[-1]:
+                            print(f"Model {model_name} unavailable or rate-limited. Retrying with fallback model version...")
                             continue
                         raise model_err
 

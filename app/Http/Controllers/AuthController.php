@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 use App\Models\User;
 
 /**
@@ -48,6 +49,9 @@ class AuthController extends Controller
         // Store user in session
         $request->session()->put('user_id', $user->id);
 
+        // Activity log
+        $this->logAccount($user->name, 'Logged In', $user->id, 'Logged in successfully');
+
         return response()->json([
             'success' => true,
             'user'    => $this->formatUser($user),
@@ -89,9 +93,18 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
+        // Capture the user before clearing the session
+        $userId = $request->session()->get('user_id');
+        $user   = $userId ? User::find($userId) : null;
+
         $request->session()->forget('user_id');
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        // Activity log (after session is cleared but we still have $user)
+        if ($user) {
+            $this->logAccount($user->name, 'Logged Out', $user->id, 'Logged out successfully');
+        }
 
         return response()->json(['success' => true, 'message' => 'Logged out successfully.']);
     }
@@ -136,6 +149,14 @@ class AuthController extends Controller
         $user->password = Hash::make($request->input('newPassword'));
         $user->save();
 
+        // Determine who performed the action
+        $actorName = $sessionUser ? $sessionUser->name : $user->name;
+        $details   = $sessionUserId === $targetId
+            ? 'Changed own password'
+            : "Password reset by {$actorName} for {$user->name} ({$user->email})";
+
+        $this->logAccount($actorName, 'Password Changed', $user->id, $details);
+
         return response()->json(['success' => true, 'message' => 'Password changed successfully.']);
     }
 
@@ -163,6 +184,26 @@ class AuthController extends Controller
         }
 
         return response()->json(['success' => true, 'message' => 'Password verified.']);
+    }
+
+    /**
+     * Write a single row into activity_logs for Account-scoped events.
+     */
+    private function logAccount(string $actorName, string $action, int $userId, ?string $details = null): void
+    {
+        try {
+            DB::table('activity_logs')->insert([
+                'user_name'   => $actorName,
+                'action'      => $action,
+                'record_type' => 'Account',
+                'record_id'   => $userId,
+                'details'     => $details,
+                'created_at'  => now(),
+                'updated_at'  => now(),
+            ]);
+        } catch (\Throwable $e) {
+            // Never let logging break the main request
+        }
     }
 
     /**

@@ -494,7 +494,7 @@ const Documents = () => {
             return (now - updated) > STUCK_THRESHOLD_MS;
         };
 
-        const pending = globalFiles.filter(f => 
+        const pending = globalFiles.filter(f =>
             f.status === 'pending' || f.status === 'failed' || f.status === 'uploaded' || f.status === 'stopped' || isStuck(f)
         );
 
@@ -650,7 +650,7 @@ const Documents = () => {
             const detected = (file.detected_type || file.type || 'birth');
             const uploaded = (file.type || 'birth');
             showAlert({
-                title: 'Certificate Type Mismatch',
+                title: 'Certificate Category Mismatch',
                 message: `This document was detected as a "${detected}" certificate but was uploaded under "${uploaded}". Direct approval is blocked. Please click the Pencil icon to review and correct the certificate type before approving.`,
                 type: 'warning',
                 autoDismiss: false
@@ -1748,7 +1748,7 @@ const Documents = () => {
                                 <CloudArrowUpIcon className={`w-10 h-10 mb-2 ${isDragActive ? 'text-[#d4a574]' : 'text-slate-300 dark:text-slate-600'}`} />
                                 <p className="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-0.5">Drop file here or click</p>
                                 <p className="text-xs text-slate-400 dark:text-slate-500">PDF, JPG, PNG, TIFF, DOCX — max 10 MB</p>
-<p className="text-xs text-slate-400 dark:text-slate-500">Please ensure you choose the right type of document to upload as to ensure it is correct, though the system has a detecting of mismatch that is not 100% accurate</p>
+                                <p className="text-xs text-slate-400 dark:text-slate-500">Please ensure you choose the right type of document to upload as to ensure it is correct, though the system has a detecting of mismatch that is not 100% accurate</p>
                             </div>
 
                             <div className="relative mt-5">

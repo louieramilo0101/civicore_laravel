@@ -263,10 +263,15 @@ class RegistryController extends Controller
 
         $reason = $request->input('reason', 'archived');
 
+        $userId = $request->session()->get('user_id');
+        $user = $userId ? \App\Models\User::find($userId) : null;
+        $userName = $user?->name ?: ($request->session()->get('user_name') ?: ($record->encoded_by ?? 'System'));
+
         $record->update([
             'status' => 'archived',
             'archived_at' => now(),
             'archive_reason' => $reason,
+            'deleted_by' => $userName,
             'updated_at' => now(),
         ]);
 
@@ -274,14 +279,13 @@ class RegistryController extends Controller
         $record->delete();
 
         // Log activity
-        $userName = request()->session()->get('user_name')
-            ?: (auth()->user()?->name ?? ($record->encoded_by ?? 'System'));
         DB::table('activity_logs')->insert([
             'user_name' => $userName,
             'action' => 'Archived',
             'record_type' => ucfirst($type),
             'record_id' => $id,
             'details' => "Archived {$type} record #{$id} ({$record->name}) - {$reason}",
+            'module' => 'registry',
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -294,7 +298,7 @@ class RegistryController extends Controller
     /**
      * Restore an archived registry record.
      */
-    public function restore(string $type, int $id)
+    public function restore(Request $request, string $type, int $id)
     {
         $model = $this->getModel($type);
         $record = $model::withTrashed()->findOrFail($id);
@@ -303,10 +307,15 @@ class RegistryController extends Controller
             return response()->json(['error' => 'Record is not archived'], 400);
         }
 
+        $userId = $request->session()->get('user_id');
+        $user = $userId ? \App\Models\User::find($userId) : null;
+        $userName = $user?->name ?: ($request->session()->get('user_name') ?: ($record->encoded_by ?? 'System'));
+
         $record->update([
             'status' => 'active',
             'archived_at' => null,
             'archive_reason' => null,
+            'deleted_by' => null,
             'updated_at' => now(),
         ]);
 
@@ -316,14 +325,13 @@ class RegistryController extends Controller
         }
 
         // Log activity
-        $userName = request()->session()->get('user_name')
-            ?: (auth()->user()?->name ?? ($record->encoded_by ?? 'System'));
         DB::table('activity_logs')->insert([
             'user_name' => $userName,
             'action' => 'Restored',
             'record_type' => ucfirst($type),
             'record_id' => $id,
             'details' => "Restored {$type} record #{$id} ({$record->name})",
+            'module' => 'registry',
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -358,6 +366,7 @@ class RegistryController extends Controller
             'record_type' => ucfirst($type),
             'record_id' => $id,
             'details' => "Permanently purged {$type} record #{$id} ({$record->name})",
+            'module' => 'registry',
             'created_at' => now(),
             'updated_at' => now(),
         ]);

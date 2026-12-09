@@ -757,8 +757,9 @@ class TicketController extends Controller
             'record_type' => 'Document',
             'record_id' => $request->document_id,
             'details' => "Document #{$request->document_id} attached to ticket {$ticket->ticket_number} ({$ticket->client_name})",
-            'created_at' => Carbon::now(),
-            'updated_at' => Carbon::now(),
+
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         return response()->json(['success' => true, 'ticket' => $ticket->load('document')]);
@@ -804,8 +805,9 @@ class TicketController extends Controller
             'record_type' => 'Document',
             'record_id' => $request->document_id,
             'details' => "Document #{$request->document_id} attached to ticket {$ticket->ticket_number} ({$ticket->client_name}). Ticket ready for printing.",
-            'created_at' => Carbon::now(),
-            'updated_at' => Carbon::now(),
+
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         return response()->json(['success' => true, 'ticket' => $ticket->load('document')]);
@@ -879,6 +881,7 @@ class TicketController extends Controller
         $details['cancellation_reason'] = $request->reason;
         $ticket->details = $details;
 
+        $ticket->deleted_by = $this->currentUserName($request);
         $ticket->save();
 
         if ($request->send_email && $ticket->email) {
@@ -896,8 +899,9 @@ class TicketController extends Controller
             'record_type' => 'Ticket',
             'record_id' => $ticket->id,
             'details' => "Ticket {$ticket->ticket_number} cancelled. Reason: {$request->reason}",
-            'created_at' => Carbon::now(),
-            'updated_at' => Carbon::now(),
+
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         return response()->json(['success' => true, 'ticket' => $ticket->load('document')]);
@@ -1136,9 +1140,9 @@ class TicketController extends Controller
      */
     public function archived(Request $request)
     {
-        $deleted = Ticket::onlyTrashed()->with('document')->get();
-        $declined = Ticket::where('request_status', 'cancelled')->with('document')->get();
-        $expired = Ticket::where('request_status', 'expired')->with('document')->get();
+        $deleted = Ticket::onlyTrashed()->with('document')->orderBy('deleted_at', 'desc')->get();
+        $declined = Ticket::where('request_status', 'cancelled')->with('document')->orderBy('updated_at', 'desc')->get();
+        $expired = Ticket::where('request_status', 'expired')->with('document')->orderBy('updated_at', 'desc')->get();
 
         $all = $deleted->map(function ($t) {
             $t->archive_status = 'deleted';
@@ -1150,6 +1154,10 @@ class TicketController extends Controller
             $t->archive_status = 'expired';
             return $t;
         }));
+
+        $all = $all->sortByDesc(function ($t) {
+            return $t->deleted_at ?? $t->updated_at;
+        })->values();
 
         $all->transform(function ($ticket) {
             $ticket->qr_code_url = $ticket->qr_code_path
@@ -1198,9 +1206,24 @@ class TicketController extends Controller
             $ticket->details = $details;
             $ticket->request_status = 'expired';
             $ticket->queue_status = 'not_in_lobby';
-            $ticket->save();
         }
+        $ticket->deleted_by = $this->currentUserName($request);
+        $ticket->save();
         $ticket->delete();
+
+        // Activity log
+        $userName = $this->currentUserName($request);
+        DB::table('activity_logs')->insert([
+            'user_name' => $userName,
+            'action' => 'Archived',
+            'record_type' => 'Ticket',
+            'record_id' => $id,
+            'details' => "Archived ticket {$ticket->ticket_number} ({$ticket->client_name})" . ($request->filled('reason') ? " - {$request->reason}" : ""),
+
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
         return response()->json(['success' => true]);
     }
 
@@ -1218,12 +1241,30 @@ class TicketController extends Controller
             $ticket->restore();
         }
 
+        if ($ticket->deleted_by !== null) {
+            $ticket->deleted_by = null;
+            $ticket->save();
+        }
+
         if ($ticket->request_status === 'cancelled' || $ticket->request_status === 'expired') {
             $ticket->request_status = 'pending';
             $ticket->queue_status = 'not_in_lobby';
             $ticket->expires_at = $this->buildExpiry();
             $ticket->save();
         }
+
+        // Activity log
+        $userName = request()->session()->get('user_name') ?: (auth()->user()?->name ?? 'System');
+        DB::table('activity_logs')->insert([
+            'user_name' => $userName,
+            'action' => 'Restored',
+            'record_type' => 'Ticket',
+            'record_id' => $id,
+            'details' => "Restored ticket {$ticket->ticket_number} ({$ticket->client_name})",
+
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         return response()->json(['success' => true, 'ticket' => $ticket->load('document')]);
     }
@@ -1245,6 +1286,19 @@ class TicketController extends Controller
             $ticket->save();
         }
 
+        // Activity log
+        $userName = request()->session()->get('user_name') ?: (auth()->user()?->name ?? 'System');
+        DB::table('activity_logs')->insert([
+            'user_name' => $userName,
+            'action' => 'Recovered',
+            'record_type' => 'Ticket',
+            'record_id' => $id,
+            'details' => "Recovered ticket {$ticket->ticket_number} ({$ticket->client_name}) from expired/cancelled state",
+
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
         return response()->json(['success' => true, 'ticket' => $ticket->load('document')]);
     }
 
@@ -1261,6 +1315,19 @@ class TicketController extends Controller
         if ($ticket->qr_code_path && Storage::disk('public')->exists($ticket->qr_code_path)) {
             Storage::disk('public')->delete($ticket->qr_code_path);
         }
+
+        // Activity log
+        $userName = request()->session()->get('user_name') ?: (auth()->user()?->name ?? 'System');
+        DB::table('activity_logs')->insert([
+            'user_name' => $userName,
+            'action' => 'Purged',
+            'record_type' => 'Ticket',
+            'record_id' => $id,
+            'details' => "Permanently purged ticket {$ticket->ticket_number} ({$ticket->client_name})",
+
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         if ($ticket->trashed()) {
             $ticket->forceDelete();

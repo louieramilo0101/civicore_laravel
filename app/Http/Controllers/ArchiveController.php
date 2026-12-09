@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use App\Models\RegistryBirth;
 use App\Models\RegistryDeath;
 use App\Models\RegistryMarriage;
@@ -41,8 +42,8 @@ class ArchiveController extends Controller
         $results = [];
 
         // Get archived registry records
-        if ($type === 'all' || in_array($type, ['birth', 'death', 'marriage'])) {
-            $types = $type === 'all' ? ['birth', 'death', 'marriage'] : [$type];
+        if ($type === 'all' || $type === 'registry' || in_array($type, ['birth', 'death', 'marriage'])) {
+            $types = ($type === 'all' || $type === 'registry') ? ['birth', 'death', 'marriage'] : [$type];
 
             foreach ($types as $t) {
                 $model = $this->getModel($t);
@@ -63,7 +64,8 @@ class ArchiveController extends Controller
                     $record->type = $t;
                     $record->archive_type = 'registry';
                     $record->archive_status = 'archived';
-                    $record->deleted_at = $record->archived_at;
+                    $record->deleted_at = $record->archived_at ?: $record->deleted_at ?: $record->updated_at;
+                    $record->deleted_by = $record->deleted_by ?: ($record->encoded_by ?: 'System');
                     return $record;
                 });
 
@@ -159,6 +161,7 @@ class ArchiveController extends Controller
             'status' => 'active',
             'archived_at' => null,
             'archive_reason' => null,
+            'deleted_by' => null,
             'updated_at' => now(),
         ]);
 
@@ -166,8 +169,9 @@ class ArchiveController extends Controller
             $record->restore();
         }
 
-        $userName = request()->session()->get('user_name')
-            ?: (auth()->user()?->name ?? ($record->encoded_by ?? 'System'));
+        $userId = $request->session()->get('user_id');
+        $user = $userId ? \App\Models\User::find($userId) : null;
+        $userName = $user?->name ?: ($request->session()->get('user_name') ?: ($record->encoded_by ?? 'System'));
         DB::table('activity_logs')->insert([
             'user_name' => $userName,
             'action' => 'Restored',
@@ -199,8 +203,9 @@ class ArchiveController extends Controller
             \Storage::disk('local')->delete($record->image_path);
         }
 
-        $userName = request()->session()->get('user_name')
-            ?: (auth()->user()?->name ?? ($record->encoded_by ?? 'System'));
+        $userId = $request->session()->get('user_id');
+        $user = $userId ? \App\Models\User::find($userId) : null;
+        $userName = $user?->name ?: ($request->session()->get('user_name') ?: ($record->encoded_by ?? 'System'));
         DB::table('activity_logs')->insert([
             'user_name' => $userName,
             'action' => 'Purged',
@@ -236,6 +241,19 @@ class ArchiveController extends Controller
             $ticket->save();
         }
 
+        $userName = $request->session()->get('user_name') ?: (auth()->user()?->name ?? 'System');
+        DB::table('activity_logs')->insert([
+            'user_name' => $userName,
+            'action' => 'Restored',
+            'record_type' => 'Ticket',
+            'record_id' => $id,
+            'details' => "Restored ticket {$ticket->ticket_number} ({$ticket->client_name}) from archive",
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        Cache::forget('dashboard_stats_cache');
+
         return response()->json(['success' => true, 'ticket' => $ticket->load('document')]);
     }
 
@@ -246,9 +264,20 @@ class ArchiveController extends Controller
     {
         $ticket = Ticket::withTrashed()->findOrFail($id);
 
-        if ($ticket->qr_code_path && \Storage::disk('public')->exists($ticket->qr_code_path)) {
-            \Storage::disk('public')->delete($ticket->qr_code_path);
+        if ($ticket->qr_code_path && Storage::disk('public')->exists($ticket->qr_code_path)) {
+            Storage::disk('public')->delete($ticket->qr_code_path);
         }
+
+        $userName = $request->session()->get('user_name') ?: (auth()->user()?->name ?? 'System');
+        DB::table('activity_logs')->insert([
+            'user_name' => $userName,
+            'action' => 'Purged',
+            'record_type' => 'Ticket',
+            'record_id' => $id,
+            'details' => "Permanently purged ticket {$ticket->ticket_number} ({$ticket->client_name}) from archive",
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         if ($ticket->trashed()) {
             $ticket->forceDelete();
@@ -257,6 +286,68 @@ class ArchiveController extends Controller
             $ticket->forceDelete();
         }
 
+        Cache::forget('dashboard_stats_cache');
+
         return response()->json(['success' => true]);
+    }
+
+    /**
+     * Get activity logs for archive manager.
+     */
+    public function activityLogs(Request $request)
+    {
+        $query = DB::table('activity_logs')
+            ->where('record_type', '!=', 'Announcement')
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where('details', 'like', "%{$request->search}%")
+                    ->orWhere('user_name', 'like', "%{$request->search}%")
+                    ->orWhere('record_type', 'like', "%{$request->search}%");
+            })
+            ->when($request->filled('action') && $request->action !== 'all', function ($q) use ($request) {
+                $q->where('action', $request->action);
+            })
+            ->when($request->filled('from') && $request->filled('to'), function ($q) use ($request) {
+                $q->whereBetween('created_at', [$request->from, $request->to]);
+            })
+            ->orderBy('created_at', 'desc');
+
+        if ($request->boolean('export')) {
+            $logs = $query->get();
+            $filename = 'archive_activity_logs_' . now()->format('Y-m-d_H-i-s') . '.csv';
+            $headers = ['Action', 'Record Type', 'Record ID', 'Details', 'Performed By', 'Timestamp'];
+            $callback = function () use ($logs, $headers) {
+                $file = fopen('php://output', 'w');
+                fputcsv($file, $headers);
+                foreach ($logs as $log) {
+                    fputcsv($file, [
+                        $log->action,
+                        $log->record_type,
+                        $log->record_id,
+                        $log->details,
+                        $log->user_name,
+                        $log->created_at,
+                    ]);
+                }
+                fclose($file);
+            };
+            return response()->stream($callback, 200, [
+                'Content-Type' => 'text/csv',
+                'Content-Disposition' => "attachment; filename={$filename}",
+            ]);
+        }
+
+        $perPage = min((int) $request->query('per_page', 20), 100);
+        $page = (int) $request->query('page', 1);
+        $paginated = $query->paginate($perPage, ['*'], 'page', $page);
+
+        return response()->json([
+            'data' => $paginated->items(),
+            'meta' => [
+                'current_page' => $paginated->currentPage(),
+                'per_page' => $paginated->perPage(),
+                'total' => $paginated->total(),
+                'last_page' => $paginated->lastPage(),
+            ],
+        ]);
     }
 }

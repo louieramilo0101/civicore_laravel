@@ -17,6 +17,26 @@ class UserController extends Controller
     // ─── Helpers ─────────────────────────────────────────────────────────────
 
     /**
+     * Write a single row into activity_logs for Account-scoped events.
+     */
+    private function logAccount(string $actorName, string $action, int $userId, ?string $details = null): void
+    {
+        try {
+            DB::table('activity_logs')->insert([
+                'user_name'   => $actorName,
+                'action'      => $action,
+                'record_type' => 'Account',
+                'record_id'   => $userId,
+                'details'     => $details,
+                'created_at'  => now(),
+                'updated_at'  => now(),
+            ]);
+        } catch (\Throwable $e) {
+            // Never let logging break the main request
+        }
+    }
+
+    /**
      * Get the authenticated user from session, or abort with 401.
      */
     private function sessionUser(Request $request): ?User
@@ -183,6 +203,14 @@ class UserController extends Controller
 
         Cache::forget('dashboard_stats_cache');
 
+        // Activity log — account created
+        $this->logAccount(
+            $actor->name,
+            'Account Created',
+            $user->id,
+            "Created account for {$user->name} ({$user->email}) with role {$user->role}"
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Account created successfully.',
@@ -223,6 +251,14 @@ class UserController extends Controller
 
         $user->role = $request->input('role');
         $user->save();
+
+        // Activity log — role changed
+        $this->logAccount(
+            $actor->name,
+            'Role Changed',
+            $user->id,
+            "Changed role to {$user->role} for {$user->name} ({$user->email})"
+        );
 
         return response()->json(['success' => true, 'user' => $this->formatUser($user)]);
     }
@@ -298,9 +334,24 @@ class UserController extends Controller
 
         $user->save();
 
+        // Activity log — profile updated
+        $changedFields = [];
+        $before = User::find($user->id); // already saved, compare via dirty tracking above
+        if ($request->input('first_name') !== null) $changedFields[] = 'name';
+        if ($actor->role === 'SuperAdmin' && $request->has('email')) $changedFields[] = 'email';
+        if ($actor->role === 'SuperAdmin' && $request->has('role')) $changedFields[] = 'role';
+        if ($request->has('avatar')) $changedFields[] = 'avatar';
+        $fieldsSummary = !empty($changedFields) ? implode(', ', array_unique($changedFields)) : 'profile';
+
+        $actorLabel = ($actor->id == $user->id)
+            ? "{$actor->name} updated own {$fieldsSummary}"
+            : "{$actor->name} updated {$fieldsSummary} for {$user->name} ({$user->email})";
+
+        $this->logAccount($actor->name, 'Profile Updated', $user->id, $actorLabel);
+
         return response()->json([
-            'success' => true, 
-            'message' => 'Profile updated successfully.', 
+            'success' => true,
+            'message' => 'Profile updated successfully.',
             'user'    => $this->formatUser($user)
         ]);
     }
@@ -345,6 +396,15 @@ class UserController extends Controller
 
         $statusText = $newStatus ? 'enabled' : 'disabled';
 
+        // Activity log
+        $action = $newStatus ? 'Account Re-enabled' : 'Account Disabled';
+        $this->logAccount(
+            $actor->name,
+            $action,
+            $user->id,
+            ucfirst($statusText) . " account for {$user->name} ({$user->email})"
+        );
+
         return response()->json([
             'success'   => true,
             'message'   => "Account has been {$statusText} successfully.",
@@ -385,6 +445,14 @@ class UserController extends Controller
         } catch (\Throwable $e) {}
 
         Cache::forget('dashboard_stats_cache');
+
+        // Activity log — account deleted/disabled via destroy
+        $this->logAccount(
+            $actor->name,
+            'Account Deleted',
+            $user->id,
+            "Deleted (disabled) account for {$user->name} ({$user->email})"
+        );
 
         return response()->json([
             'success' => true, 

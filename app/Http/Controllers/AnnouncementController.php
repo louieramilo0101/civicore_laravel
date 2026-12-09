@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Cache;
  */
 class AnnouncementController extends Controller
 {
+    private const MAX_ANNOUNCEMENTS = 10;
+
     /**
      * Auth check for Admins
      */
@@ -51,23 +53,34 @@ class AnnouncementController extends Controller
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
+        if (Announcement::count() >= self::MAX_ANNOUNCEMENTS) {
+            return response()->json([
+                'error' => 'Maximum limit of ' . self::MAX_ANNOUNCEMENTS . ' announcements reached. Please delete an existing announcement first.'
+            ], 422);
+        }
+
         $validator = Validator::make($request->all(), [
             'message' => 'required|string|max:400',
-            'is_active' => 'boolean'
+            'is_active' => 'boolean',
+            'starts_at' => 'nullable|date',
+            'ends_at' => 'nullable|date|after_or_equal:starts_at',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['error' => $validator->errors()->first()], 400);
         }
 
-        $announcement = Announcement::create([
-            'message' => $request->input('message'),
-            'is_active' => $request->input('is_active', true),
-        ]);
-
         $userId = $request->session()->get('user_id');
         $actor = $userId ? User::find($userId) : null;
         $actorName = $actor ? $actor->name : 'System';
+
+        $announcement = Announcement::create([
+            'message' => $request->input('message'),
+            'is_active' => $request->input('is_active', true),
+            'starts_at' => $request->input('starts_at') ?: null,
+            'ends_at' => $request->input('ends_at') ?: null,
+            'created_by_name' => $actorName,
+        ]);
 
         DB::table('activity_logs')->insert([
             'user_name' => $actorName,
@@ -95,7 +108,9 @@ class AnnouncementController extends Controller
 
         $validator = Validator::make($request->all(), [
             'message' => 'sometimes|required|string|max:400',
-            'is_active' => 'boolean'
+            'is_active' => 'boolean',
+            'starts_at' => 'nullable|date',
+            'ends_at' => 'nullable|date|after_or_equal:starts_at',
         ]);
 
         if ($validator->fails()) {
@@ -103,26 +118,44 @@ class AnnouncementController extends Controller
         }
 
         $announcement = Announcement::findOrFail($id);
-        
+
+        $userId = $request->session()->get('user_id');
+        $actor = $userId ? User::find($userId) : null;
+        $actorName = $actor ? $actor->name : 'System';
+
+        $wasActive = $announcement->is_active;
+        $isStatusToggleOnly = $request->has('is_active') && !$request->has('message') && !$request->has('starts_at') && !$request->has('ends_at');
+
         if ($request->has('message')) {
             $announcement->message = $request->input('message');
         }
         if ($request->has('is_active')) {
             $announcement->is_active = $request->boolean('is_active');
         }
-        
+        if ($request->has('starts_at')) {
+            $announcement->starts_at = $request->input('starts_at') ?: null;
+        }
+        if ($request->has('ends_at')) {
+            $announcement->ends_at = $request->input('ends_at') ?: null;
+        }
+        $announcement->updated_by_name = $actorName;
+
         $announcement->save();
 
-        $userId = $request->session()->get('user_id');
-        $actor = $userId ? User::find($userId) : null;
-        $actorName = $actor ? $actor->name : 'System';
+        if ($isStatusToggleOnly && $wasActive !== $announcement->is_active) {
+            $action = $announcement->is_active ? 'Set Announcement Live' : 'Hid Announcement';
+            $details = ($announcement->is_active ? 'Set live' : 'Hid') . ' announcement: ' . $announcement->message;
+        } else {
+            $action = 'Updated Announcement';
+            $details = 'Updated announcement: ' . $announcement->message;
+        }
 
         DB::table('activity_logs')->insert([
             'user_name' => $actorName,
-            'action' => 'Updated Announcement',
+            'action' => $action,
             'record_type' => 'Announcement',
             'record_id' => $announcement->id,
-            'details' => 'Updated announcement: ' . $announcement->message,
+            'details' => $details,
             'created_at' => now(),
             'updated_at' => now(),
         ]);

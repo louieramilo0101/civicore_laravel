@@ -42,6 +42,7 @@ class Ticket extends Model
         'consent_form_path',
         'verified_at',
         'issued_at',
+        'deleted_by',
     ];
 
     /** Stores the casts value used by this component. */

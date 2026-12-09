@@ -1,17 +1,17 @@
-# Graph Report - civicore_laravel  (2026-11-26)
+# Graph Report - civicore_laravel  (2026-11-27)
 
 ## Corpus Check
-- 348 files · ~954,196 words
+- 351 files · ~958,529 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 33 file(s) not represented in the graph (top: (none) 16, .bat 10, .css 3)
 
 ## Summary
-- 3547 nodes · 6459 edges · 304 communities (194 shown, 110 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 147 edges (avg confidence: 0.87)
+- 3580 nodes · 6523 edges · 312 communities (192 shown, 120 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 146 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c0f76c9a`
+- Built from commit: `468a3ad7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,8 +20,7 @@
 - xt
 - .update
 - DocumentController
-- ocr_server.py
-- jt
+- sn
 - ho
 - package.json
 - BackupService
@@ -29,13 +28,13 @@
 - RegistryController
 - api.php
 - updateElements
-- User
+- Illuminate\Support\Facades\Cache
 - n
 - app.jsx
 - CORE DIRECTIVE: IMAGE-FIRST WEBSITE DESIGN TO CODE
 - TicketController
 - .update
-- Si
+- CertificatePdfGeneratorService.php
 - Illuminate\Database\Schema\Blueprint
 - tn
 - leaflet.js
@@ -45,16 +44,16 @@
 - CORE DIRECTIVE: PREMIUM MOBILE APP IMAGE DIRECTION
 - CORE DIRECTIVE: IMAGE-FIRST WEBSITE DESIGN TO CODE
 - oo
-- Illuminate\Support\Facades\Log
+- e
 - Application Directory (`app/`) Overview
-- Closure
+- UserController.php
 - IssuanceController
-- TicketConfirmation
-- react
-- i
+- ProcessDocumentOcr
+- useData
+- s
 - o
 - Document
-- dependencies
+- .buildOrUpdateScales
 - CORE DIRECTIVE: PREMIUM MOBILE APP IMAGE DIRECTION
 - dependencies
 - CiviCORE - Civic Document Management & Civil Registry Platform
@@ -62,16 +61,16 @@
 - 2026_05_28_000001_add_qr_fields_to_tickets_table.php
 - 3. Core Modules & Implementation Details
 - High-Agency Frontend Skill
-- RegistryController.php
+- react
 - alpha_beta_test.py
 - DocumentController.php
 - F
-- OcrParserService
+- ya
 - System Architecture & Implemented Capabilities
 - .getProps
 - react
 - CertificatePdfGeneratorService
-- BackupController
+- Ticket
 - process_ocr_gemini
 - TestCase
 - UserController
@@ -80,7 +79,7 @@
 - scripts
 - .notifyPlugins
 - m
-- useData
+- Ticketing.jsx
 - require-dev
 - 2026_09_18_000001_add_image_path_to_documents_and_issuances_tables.php
 - bi
@@ -100,25 +99,25 @@
 - require
 - Design Audit
 - 2026_04_09_000721_add_avatar_to_users_table.php
+- User
 - EncryptedJson
 - Design Audit
-- So
+- u
 - AppServiceProvider
 - psr-4
 - 0001_01_01_000001_create_cache_table.php
-- 2026_05_18_000001_align_file_storage_and_soft_deletes.php
-- 2026_05_26_101717_add_print_approval_fields_to_issuances_table.php
+- CameraModal.jsx
+- jt
 - Illuminate\Support\Facades\DB
 - .agent/skills/brandkit/SKILL.md
-- Illuminate\Support\Facades\Schema
+- Illuminate\Database\Migrations\Migration
 - EncryptExistingData.php
-- 2026_05_29_000002_drop_unique_document_registry_index_from_issuances.php
+- Illuminate\Console\Command
 - 2026_05_29_225347_add_soft_deletes_to_tickets_table.php
 - 2026_09_22_000001_drop_unique_certnumber_index_from_issuances.php
 - Analysis & Synthesis Instructions
 - 2026_10_08_000001_add_is_active_to_users_table.php
 - Status: 🔄 In Progress / ⏳ Pending / ✅ Complete
-- 0001_01_01_000000_create_users_table.php
 - .agents/skills/brandkit/SKILL.md
 - Analysis & Synthesis Instructions
 - Status: 🔄 In Progress
@@ -129,20 +128,18 @@
 - autoload-dev
 - extra
 - Agent Skill: Principal UI/UX Architect & Motion Choreographer (Awwwards-Tier)
-- l
-- u
+- 2026_05_29_000002_drop_unique_document_registry_index_from_issuances.php
 - What changed
 - Status: ✅ Complete
 - Icon Migration: Emojis to Heroicons
 - CiviCORE Hybrid Deployment Guide (Vercel + Local System)
-- 2026_10_15_000001_add_consent_form_path_to_tickets_table.php
+- .draw
 - OcrFormPanel.jsx
 - SKILL: Industrial Brutalism & Tactical Telemetry UI
 - TODO Index
 - Status: 🔄 In Progress
 - SKILL: Industrial Brutalism & Tactical Telemetry UI
-- Illuminate\Database\Eloquent\SoftDeletes
-- RegistryMarriage
+- Closure
 - Design System: Taste Standard
 - Design System: Taste Standard
 - tasteskill: Anti-Slop Frontend Skill
@@ -156,7 +153,7 @@
 - 2. THE COMBINATORIAL VARIATION ENGINE
 - Illuminate\Database\Eloquent\Model
 - 4. DESIGN ENGINEERING DIRECTIVES (Bias Correction)
-- CameraModal.jsx
+- 2026_05_28_110000_change_extracted_data_to_longtext_in_issuances_table.php
 - 4. DESIGN ENGINEERING DIRECTIVES (Bias Correction)
 - .storeManual
 - CORE DIRECTIVE: AWWWARDS-LEVEL DESIGN ENGINEERING
@@ -193,24 +190,24 @@
 - 11. REDESIGN PROTOCOL
 - 3. DEFAULT ARCHITECTURE & CONVENTIONS
 - 6. PERFORMANCE & ACCESSIBILITY GUARDRAILS
-- 2026_03_24_000002_create_issuances_table.php
+- 2026_10_05_000001_add_scheduled_date_to_tickets_table.php
 - 33. CATEGORY-SPECIFIC BIAS
 - 13. COLOR & MATERIAL RULES
 - 4. HERO MINIMALISM RULES
 - 11. REDESIGN PROTOCOL
 - 3. DEFAULT ARCHITECTURE & CONVENTIONS
 - 6. PERFORMANCE & ACCESSIBILITY GUARDRAILS
-- 2026_05_28_192000_update_tickets_table_v2.php
+- 2026_10_15_000001_add_consent_form_path_to_tickets_table.php
 - CiviCORE Project Roadmap
-- rum.js
+- ActivityLogController.php
 - status
 - 29. ANTI-AI-SLOP RULES
 - 5. IMAGE COUNT & PAGE SLICING
 - 29. ANTI-AI-SLOP RULES
 - 5. IMAGE COUNT & PAGE SLICING
 - Root Directory Files Overview
-- ProcessDocumentOcr
-- p
+- process_ocr_gemini
+- 2026_11_26_203500_add_deleted_by_to_registry_tables.php
 - LOGO CONCEPT METHODS
 - 21. MOBILE ANTI-AI-TELLS RULE
 - 12. THE BLOCK LIBRARY (Contract - Implementations Land Here Iteratively)
@@ -221,11 +218,11 @@
 - 5. CONTEXT-AWARE PROACTIVITY
 - 8. DARK MODE PROTOCOL
 - 2026_10_30_000001_drop_sqlite_issuances_certnumber_unique.php
-- 2026_03_24_000003_create_barangays_table.php
+- 2026_11_27_002800_add_schedule_and_author_to_announcements_table.php
 - 2026_11_05_000002_add_registry_number_to_issuances_table.php
 - 2026_04_21_060039_create_settings_table.php
-- ActivityLogController.php
-- .add
+- 2026_11_14_210521_drop_issuances_table.php
+- ArchiveController
 - scripts
 - 33. DEFAULT SECTION PACKS
 - 14. HERO MINIMALISM RULES
@@ -244,9 +241,9 @@
 - 20. EXAMPLE INTERPRETATIONS
 - 7. DIAL DEFINITIONS (Technical Reference)
 - 2026_05_26_000001_create_tickets_table.php
-- Illuminate\Database\Migrations\Migration
+- Illuminate\Support\Facades\Schema
 - 2026_11_14_210346_create_registry_births_table.php
-- ErrorBoundary
+- AnnouncementController
 - Frontend
 - .agent/skills/imagegen-frontend-web/SKILL.md
 - Frontend
@@ -273,8 +270,16 @@
 - 2026_11_05_000001_add_registry_number_to_documents_table.php
 - 2026_11_05_000004_change_extracted_columns_to_longtext.php
 - 2026_11_06_000001_create_ticket_issuances_table.php
-- 2026_11_08_000000_create_rum_metrics_table.php
-- Data Flow Diagram (DFD)
+- ModalContext.jsx
+- p
+- ErrorBoundary
+- Routes Directory (`routes/`) Overview
+- 2026_11_26_200700_add_deleted_by_to_documents_and_tickets_tables.php
+- 0001_01_01_000002_create_jobs_table.php
+- 2026_11_05_000005_change_tickets_details_to_longtext.php
+- 2026_11_08_000001_widen_rum_rating_column.php
+- 2026_04_21_065817_create_verification_codes_table.php
+- status
 - m
 - vercel.json
 - framer-motion
@@ -307,35 +312,31 @@
 ## Import Cycles
 - None detected.
 
-## Communities (304 total, 110 thin omitted)
+## Communities (312 total, 120 thin omitted)
 
 ### Community 0 - "chart.js"
-Cohesion: 0.04
-Nodes (35): at(), beforeLayout(), Bt(), draw(), et(), fo(), Ft(), getDecimalForValue() (+27 more)
+Cohesion: 0.03
+Nodes (46): ai(), at(), beforeLayout(), Bt(), buildLookupTable(), draw(), Ee(), et() (+38 more)
 
 ### Community 1 - "xt"
 Cohesion: 0.11
 Nodes (5): an(), as(), on, ts(), xt
 
 ### Community 2 - ".update"
-Cohesion: 0.13
-Nodes (9): afterEvent(), Ba(), Bi(), Ci(), Fi(), f(), Ta(), wa (+1 more)
-
-### Community 5 - "jt"
-Cohesion: 0.05
-Nodes (9): ce(), color(), de, en, he(), jt(), sn, te() (+1 more)
+Cohesion: 0.10
+Nodes (16): afterDraw(), afterEvent(), Ba(), f(), ki(), m(), o(), p() (+8 more)
 
 ### Community 6 - "ho"
-Cohesion: 0.08
-Nodes (10): buildLookupTable(), _generate(), _getTimestampsForTable(), ho(), init(), initOffsets(), lt(), nt() (+2 more)
+Cohesion: 0.13
+Nodes (7): _generate(), _getTimestampsForTable(), ho(), lo(), nt(), Vo(), Z()
 
 ### Community 7 - "package.json"
 Cohesion: 0.07
-Nodes (29): allowScripts, esbuild@0.28.2, protobufjs@7.6.6, unrs-resolver@1.12.2, private, $schema, type, babel-jest (+21 more)
+Nodes (28): allowScripts, esbuild@0.28.2, protobufjs@7.6.6, unrs-resolver@1.12.2, private, $schema, type, babel-jest (+20 more)
 
 ### Community 8 - "BackupService"
-Cohesion: 0.12
-Nodes (7): BackupCommand, CleanupExpiredTokens, CompressOldBackupsCommand, ListBackupsCommand, PruneBackupsCommand, RestoreCommand, BackupService
+Cohesion: 0.13
+Nodes (4): ExpireTickets, BackupController, {closure#11}(), BackupService
 
 ### Community 9 - "Issuances.jsx"
 Cohesion: 0.17
@@ -343,23 +344,19 @@ Nodes (3): IssuancePreviewModal(), Issuances(), NAIC_BARANGAYS
 
 ### Community 11 - "api.php"
 Cohesion: 0.06
-Nodes (9): ArchiveController, BarangayController, Controller, DashboardController, OcrController, PublicController, RumMetricsController, TemplateController (+1 more)
+Nodes (9): BarangayController, Controller, DashboardController, OcrController, PublicController, RumMetricsController, SettingController, TemplateController (+1 more)
 
 ### Community 12 - "updateElements"
-Cohesion: 0.11
-Nodes (22): aa(), Ae(), Bn(), _calculateBarIndexPixels(), _calculateBarValuePixels(), Fs(), _getAxis(), _getAxisCount() (+14 more)
-
-### Community 13 - "User"
 Cohesion: 0.07
-Nodes (4): SettingController, {closure#2}(), ActivityLog, User
+Nodes (31): Ae(), Bn(), buildTicks(), _calculateBarIndexPixels(), _calculateBarValuePixels(), Fs(), _getAxis(), _getAxisCount() (+23 more)
 
 ### Community 14 - "n"
-Cohesion: 0.07
-Nodes (8): Be(), gn(), n(), ne(), numeric(), xn(), Ye(), yn()
+Cohesion: 0.12
+Nodes (8): Be(), fn(), g(), gn(), g(), n(), ne(), numeric()
 
 ### Community 15 - "app.jsx"
-Cohesion: 0.07
-Nodes (43): AboutPortal, Accounts, Announcements, App(), ArchiveManager, AuthRedirect(), Backups, ContactDirectory (+35 more)
+Cohesion: 0.09
+Nodes (33): react-router-dom, AboutPortal, Accounts, Announcements, App(), ArchiveManager, AuthRedirect(), Backups (+25 more)
 
 ### Community 16 - "CORE DIRECTIVE: IMAGE-FIRST WEBSITE DESIGN TO CODE"
 Cohesion: 0.06
@@ -369,25 +366,21 @@ Nodes (34): 10. IMAGE-FIRST CODEX WEBSITE WORKFLOW, 11. WHEN TO TRIGGER IMAGE GE
 Cohesion: 0.12
 Nodes (4): {closure#3}(), {closure#4}(), TicketController, 3. The Ticketing System Flow
 
-### Community 19 - "Si"
-Cohesion: 0.19
-Nodes (5): afterUpdate(), Oi(), Si(), va(), ya
-
 ### Community 21 - "Illuminate\Database\Schema\Blueprint"
-Cohesion: 0.08
-Nodes (26): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+18 more)
-
-### Community 22 - "tn"
-Cohesion: 0.07
-Nodes (3): onClick(), Qs(), tn
+Cohesion: 0.06
+Nodes (32): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+24 more)
 
 ### Community 23 - "leaflet.js"
 Cohesion: 0.09
 Nodes (7): a(), Ci(), ei(), ii(), l(), ri(), x()
 
 ### Community 25 - "ro"
-Cohesion: 0.07
-Nodes (19): ao(), bo, co(), Do(), getRange(), H(), _i(), ii() (+11 more)
+Cohesion: 0.11
+Nodes (11): ao(), Bi(), Ci(), co(), Do(), Fi(), inXRange(), inYRange() (+3 more)
+
+### Community 26 - "Illuminate\Database\Eloquent\SoftDeletes"
+Cohesion: 0.18
+Nodes (3): Issuance, RegistryBirth, RegistryMarriage
 
 ### Community 27 - "CORE DIRECTIVE: PREMIUM MOBILE APP IMAGE DIRECTION"
 Cohesion: 0.06
@@ -398,48 +391,48 @@ Cohesion: 0.06
 Nodes (34): 10. IMAGE-FIRST CODEX WEBSITE WORKFLOW, 11. WHEN TO TRIGGER IMAGE GENERATION FIRST, 13. WEBSITE REFERENCE RULE, 15. RESPONSIVE FIRST-VIEW RULE, 16. ANTI-NESTED-BOX RULE, 17. REDUCE MICRO-UI CLUTTER RULE, 18. SECTION IMAGE GENERATION RULE, 19. WEBSITE IMAGE SYSTEM RULE (+26 more)
 
 ### Community 29 - "oo"
-Cohesion: 0.06
-Nodes (27): afterDatasetsUpdate(), beforeDatasetDraw(), beforeDatasetsDraw(), beforeDraw(), ca, da(), ea(), fa() (+19 more)
+Cohesion: 0.05
+Nodes (29): aa(), afterDatasetsUpdate(), beforeDatasetDraw(), beforeDatasetsDraw(), beforeDraw(), ca, da(), ea() (+21 more)
+
+### Community 30 - "e"
+Cohesion: 0.07
+Nodes (12): e(), ei(), gi(), je(), mi(), qe(), rn(), ti() (+4 more)
 
 ### Community 31 - "Application Directory (`app/`) Overview"
 Cohesion: 0.25
 Nodes (8): 1. `app/Http/Controllers/`, 2. `app/Http/Middleware/`, 3. `app/Jobs/`, 4. `app/Mail/`, 5. `app/Models/`, 6. `app/Providers/`, 7. `app/Services/`, Application Directory (`app/`) Overview
 
-### Community 32 - "Closure"
-Cohesion: 0.26
-Nodes (5): AdminRoleMiddleware, RequireSessionAuth, SuperAdminRoleMiddleware, 3.4 User Account Management & Zero Data Loss Policy (`UserController.php`, `Accounts.jsx`), 4. Account Security & Soft-Disable (Zero Data Loss)
-
-### Community 34 - "TicketConfirmation"
+### Community 34 - "ProcessDocumentOcr"
 Cohesion: 0.11
-Nodes (5): ProcessImageOcrJob, SyncDocumentToRegistry, TicketConfirmation, TicketDeclinedMail, VerificationCodeMail
+Nodes (7): ProcessDocumentOcr, OcrParserService, 1. Frontend: The User Interface (React + Vite), 2. Backend: The Application Logic & Queues (PHP + Laravel), 3. The OCR Engine: Dual-Engine AI & Image Processing (Python + Ollama), CiviCORE OCR Architecture & Technology Stack, Summary of the Data Flow
 
-### Community 35 - "react"
-Cohesion: 0.11
-Nodes (25): cam2qr, framer-motion, @heroicons/react, html5-qrcode, react, react-router-dom, AboutPortal(), ProfileCard() (+17 more)
+### Community 35 - "useData"
+Cohesion: 0.19
+Nodes (17): AccessibilityContext, AccessibilityProvider(), ReadingGuideOverlay(), useAccessibility(), AccessibilityWidget(), Accounts(), ActionCenter(), Avatar() (+9 more)
 
-### Community 36 - "i"
-Cohesion: 0.09
-Nodes (24): addElements(), bs(), ct(), es(), ge(), generateLabels(), is(), ki() (+16 more)
+### Community 36 - "s"
+Cohesion: 0.10
+Nodes (26): addElements(), bs(), ct(), ge(), getRange(), _i(), ii(), is() (+18 more)
 
 ### Community 37 - "o"
-Cohesion: 0.10
-Nodes (28): a(), b(), cn(), Di(), dn(), e(), Ee(), eo() (+20 more)
+Cohesion: 0.08
+Nodes (13): a(), bo, determineDataLimits(), Di(), dt(), H(), j(), pi() (+5 more)
 
 ### Community 38 - "Document"
 Cohesion: 0.13
 Nodes (3): Document, Entity Relationship Diagram (ERD), How to Explain This ERD to the Panel:
 
-### Community 39 - "dependencies"
-Cohesion: 0.11
-Nodes (18): devDependencies, axios, babel-jest, @babel/preset-env, @babel/preset-react, concurrently, cross-env, jest (+10 more)
+### Community 39 - ".buildOrUpdateScales"
+Cohesion: 0.10
+Nodes (16): addBox(), b(), beforeUpdate(), cn(), configure(), dn(), eo(), fe() (+8 more)
 
 ### Community 40 - "CORE DIRECTIVE: PREMIUM MOBILE APP IMAGE DIRECTION"
 Cohesion: 0.06
 Nodes (34): 10. DEVICE MOCKUP FRAME RULE, 11. ONBOARDING FLOW RULE, 12. FIRST SCREEN CLEANLINESS RULE, 13. SAFE AREA AND SYSTEM REGION RULE, 14. NAVIGATION RULE, 15. CLEAN LAYOUT RULE, 16. CREATIVE IMAGE DIRECTION RULE, 17. BACKGROUND TEXTURE AND SURFACE RULE (+26 more)
 
 ### Community 41 - "dependencies"
-Cohesion: 0.10
-Nodes (20): dependencies, boring-avatars, cam2qr, framer-motion, @google/genai, @heroicons/react, html2canvas, html5-qrcode (+12 more)
+Cohesion: 0.05
+Nodes (45): dependencies, boring-avatars, cam2qr, framer-motion, @google/genai, @heroicons/react, html2canvas, html5-qrcode (+37 more)
 
 ### Community 42 - "CiviCORE - Civic Document Management & Civil Registry Platform"
 Cohesion: 0.06
@@ -450,36 +443,48 @@ Cohesion: 0.18
 Nodes (11): 1. System Overview, 2.1 Backend Architecture, 2.2 Frontend Architecture, 2.3 OCR & AI Vision Architecture, 2. Technology Stack & Key Dependencies, 5.1 Air-Gapped Storage & Data Protection, 5.2 Zero Data Loss Account Deactivation, 5.3 Disaster Recovery Runbook (+3 more)
 
 ### Community 45 - "3. Core Modules & Implementation Details"
-Cohesion: 0.25
-Nodes (8): 3.1 Dual-Engine AI OCR Pipeline (`OcrFormPanel.jsx`, `ocr_server.py`, `SettingController.php`), 3.2 Scanned Image Post-Processing Studio (`ImagePostFxModal.jsx`), 3.3 Automated Backup & Disaster Recovery Architecture (`BackupService.php`, `Backups.jsx`), 3.5 Unified High-Aesthetic Pagination System (`Pagination.jsx`), 3.6 Citizen QR Code Ticketing & Queue Management (`PendingRequests.jsx`, `TicketScannerModal.jsx`), 3.7 Geospatial Demographic Mapping Dashboard (`Mapping.jsx`), 3.8 Custom Reporting & Export Suite (`Reports.jsx`), 3. Core Modules & Implementation Details
+Cohesion: 0.29
+Nodes (7): 3.2 Scanned Image Post-Processing Studio (`ImagePostFxModal.jsx`), 3.3 Automated Backup & Disaster Recovery Architecture (`BackupService.php`, `Backups.jsx`), 3.5 Unified High-Aesthetic Pagination System (`Pagination.jsx`), 3.6 Citizen QR Code Ticketing & Queue Management (`PendingRequests.jsx`, `TicketScannerModal.jsx`), 3.7 Geospatial Demographic Mapping Dashboard (`Mapping.jsx`), 3.8 Custom Reporting & Export Suite (`Reports.jsx`), 3. Core Modules & Implementation Details
 
 ### Community 46 - "High-Agency Frontend Skill"
 Cohesion: 0.06
 Nodes (30): 10. FINAL PRE-FLIGHT CHECK, 1. ACTIVE BASELINE CONFIGURATION, 2. DEFAULT ARCHITECTURE & CONVENTIONS, 3. DESIGN ENGINEERING DIRECTIVES (Bias Correction), 4. CREATIVE PROACTIVITY (Anti-Slop Implementation), 5. PERFORMANCE GUARDRAILS, 6. TECHNICAL REFERENCE (Dial Definitions), 7. AI TELLS (Forbidden Patterns) (+22 more)
+
+### Community 47 - "react"
+Cohesion: 0.09
+Nodes (19): framer-motion, @heroicons/react, react, AboutPortal(), ProfileCard(), AnimatedCounter(), AnimatedStatCard(), Announcements() (+11 more)
 
 ### Community 48 - "alpha_beta_test.py"
 Cohesion: 0.21
 Nodes (6): api(), check(), ok(), api(), check(), ok()
 
 ### Community 49 - "DocumentController.php"
-Cohesion: 0.13
-Nodes (6): {closure#10}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#2}(), {closure#4}()
+Cohesion: 0.11
+Nodes (7): {closure#10}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#2}(), {closure#4}(), EncryptedJson
 
 ### Community 50 - "F"
 Cohesion: 0.16
 Nodes (15): G(), h(), j(), Jt(), k(), ke(), me(), ne() (+7 more)
+
+### Community 51 - "ya"
+Cohesion: 0.24
+Nodes (4): afterUpdate(), Oi(), va(), ya
 
 ### Community 52 - "System Architecture & Implemented Capabilities"
 Cohesion: 0.13
 Nodes (11): TicketIssuanceController, 10. Data Standardization & Integrity, 1. Dual-Engine OCR Pipeline, 2. Scanned Image Post-Processing Studio (`ImagePostFxModal.jsx`), 3. Automated Backup & Disaster Recovery, 5. Ticket Issuance Fulfillment Pipeline, 6. Citizen QR Ticketing & Queue Management, 7. Geospatial Demographic Analytics (`Mapping.jsx`) (+3 more)
 
 ### Community 53 - ".getProps"
-Cohesion: 0.14
-Nodes (20): ai(), average(), dataset(), getCenterPoint(), hi(), index(), inRange(), li() (+12 more)
+Cohesion: 0.19
+Nodes (15): average(), dataset(), getCenterPoint(), index(), inRange(), nearest(), qi(), Re() (+7 more)
 
 ### Community 54 - "react"
-Cohesion: 0.13
-Nodes (25): react-dom, @testing-library/react, ActionConfirmModal(), ArchiveManager(), Backups(), IssuancePreviewModal(), Issuances(), NAIC_BARANGAYS (+17 more)
+Cohesion: 0.14
+Nodes (25): axios, react-dom, ActionConfirmModal(), ArchiveManager(), IssuancePreviewModal(), Issuances(), NAIC_BARANGAYS, Login() (+17 more)
+
+### Community 56 - "Ticket"
+Cohesion: 0.09
+Nodes (5): ProcessImageOcrJob, SyncDocumentToRegistry, TicketConfirmation, TicketDeclinedMail, VerificationCodeMail
 
 ### Community 57 - "process_ocr_gemini"
 Cohesion: 0.14
@@ -497,17 +502,13 @@ Nodes (8): description, keywords, license, minimum-stability, name, prefer-stabl
 Cohesion: 0.22
 Nodes (9): scripts, dev, post-autoload-dump, post-create-project-cmd, post-root-package-install, post-update-cmd, pre-package-uninstall, setup (+1 more)
 
-### Community 63 - ".notifyPlugins"
-Cohesion: 0.13
-Nodes (4): afterDraw(), Ie(), ke(), reset()
-
 ### Community 64 - "m"
 Cohesion: 0.25
 Nodes (9): at(), d(), ht(), i(), Li(), Mi(), v(), W() (+1 more)
 
-### Community 65 - "useData"
-Cohesion: 0.11
-Nodes (23): axios, html-to-image, qrcode.react, @supabase/supabase-js, DataContext, DataProvider(), globalRefreshEmitter, useData() (+15 more)
+### Community 65 - "Ticketing.jsx"
+Cohesion: 0.23
+Nodes (10): html-to-image, qrcode.react, @supabase/supabase-js, Landing(), TRANSLATIONS, NAIC_BARANGAYS, Ticketing(), Tooltip() (+2 more)
 
 ### Community 66 - "require-dev"
 Cohesion: 0.25
@@ -522,7 +523,7 @@ Cohesion: 0.25
 Nodes (8): bi(), c(), e(), hi(), Pi(), Qe(), Ti(), u()
 
 ### Community 70 - "AuthController"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (9): AuthController, 1. The Tech Stack: "Why did we use these technologies?", 2. The Data Flow: "How does data move through the system?", 4. Authentication & Security (Login Flow), Step A: The Upload (React to Laravel), Step B: The AI Extraction (Laravel to Python/Gemini), Step C: The Verification (Laravel to React), Step D: Saving the Data (React to Laravel to Database) (+1 more)
 
 ### Community 71 - "Database Schema & Flow (civicore_new)"
@@ -550,20 +551,16 @@ Cohesion: 0.33
 Nodes (6): Ae(), be(), Ie(), Le(), O(), Re()
 
 ### Community 78 - "Reports.jsx"
-Cohesion: 0.29
-Nodes (10): AttachDocumentModal(), BARANGAY_LIST, getReportsCacheKey(), loadReportsCache(), MONTH_NAMES, parseExtracted(), Reports(), sanitizeReportRecord() (+2 more)
+Cohesion: 0.16
+Nodes (16): AttachDocumentModal(), fileToImageData(), PendingRequests(), BARANGAY_LIST, getReportsCacheKey(), loadReportsCache(), MONTH_NAMES, parseExtracted() (+8 more)
 
 ### Community 79 - "SYSTEM_DOCUMENTATION.md"
 Cohesion: 0.20
-Nodes (9): 1. Base Structure, 1. `routes/api.php`, 1. The `bootstrap/` Directory, 2. `routes/web.php`, 2. The `config/` Directory, 3. `routes/console.php`, Bootstrap and Config Directories Overview, Resources Directory (`resources/`) Overview (+1 more)
-
-### Community 80 - "SupabaseSyncService"
-Cohesion: 0.26
-Nodes (3): SyncSupabaseQueue, {closure#11}(), SupabaseSyncService
+Nodes (9): 1. Base Structure, 1. The `bootstrap/` Directory, 2. The `config/` Directory, Bootstrap and Config Directories Overview, Data Flow Diagram (DFD), How to Explain This DFD to the Panel:, Level 0 DFD: Context Diagram, Level 1 DFD: Sub-Process Breakdown (+1 more)
 
 ### Community 81 - "process_ocr_gemini"
-Cohesion: 0.14
-Nodes (7): crop_and_binarize_signatures(), format_duration(), process_ocr_gemini(), serialize_processing(), split_pdf(), SplitRequest, _validate_input_file()
+Cohesion: 0.22
+Nodes (4): serialize_processing(), split_pdf(), SplitRequest, _validate_input_file()
 
 ### Community 82 - "require"
 Cohesion: 0.25
@@ -574,40 +571,48 @@ Cohesion: 0.10
 Nodes (19): Code Quality, Color and Surfaces, Component Patterns, Content, Design Audit, Fix Priority, How This Works, Iconography (+11 more)
 
 ### Community 86 - "EncryptedJson"
-Cohesion: 0.22
-Nodes (4): EncryptedJson, DashboardSeeder, DatabaseSeeder, DummyDataSeeder
+Cohesion: 0.27
+Nodes (3): DashboardSeeder, DatabaseSeeder, DummyDataSeeder
 
 ### Community 87 - "Design Audit"
 Cohesion: 0.10
 Nodes (19): Code Quality, Color and Surfaces, Component Patterns, Content, Design Audit, Fix Priority, How This Works, Iconography (+11 more)
 
-### Community 88 - "So"
-Cohesion: 0.11
-Nodes (8): addBox(), beforeUpdate(), configure(), dt(), initialize(), j(), So, start()
+### Community 88 - "u"
+Cohesion: 0.22
+Nodes (4): removeBox(), reset(), stop(), u()
 
 ### Community 90 - "psr-4"
 Cohesion: 0.40
 Nodes (5): autoload, psr-4, App\\, Database\\Factories\\, Database\\Seeders\\
 
+### Community 93 - "CameraModal.jsx"
+Cohesion: 0.36
+Nodes (8): CameraModal(), CAPTURE_PROFILES, createCaptureEngine(), detectCaptureEnvironment(), detectDocumentCorners(), ensureOpenCvLoaded(), extractFlatDocument(), ImagePostFxModal()
+
+### Community 94 - "jt"
+Cohesion: 0.09
+Nodes (7): ce(), color(), de, he(), jt(), te(), wt()
+
 ### Community 95 - "Illuminate\Support\Facades\DB"
 Cohesion: 0.06
-Nodes (5): {closure#1}(), {closure#1}(), {closure#2}(), {closure#2}(), {closure#4}()
+Nodes (4): {closure#1}(), {closure#2}(), {closure#4}(), {closure#1}()
 
 ### Community 96 - ".agent/skills/brandkit/SKILL.md"
 Cohesion: 0.11
 Nodes (18): 2 × 3 REFERENCE-STYLE LAYOUT, ANTI-GENERIC RULES, BOARD COMPOSITION DNA, BRAND STRATEGY FIRST, BRANDKIT IMAGE GENERATION SKILL, COLOR DISCIPLINE, CORE PRINCIPLE, DEFAULT OUTPUT (+10 more)
 
-### Community 97 - "Illuminate\Support\Facades\Schema"
-Cohesion: 0.06
-Nodes (9): {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}() (+1 more)
+### Community 97 - "Illuminate\Database\Migrations\Migration"
+Cohesion: 0.08
+Nodes (7): {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}()
 
 ### Community 98 - "EncryptExistingData.php"
 Cohesion: 0.13
 Nodes (3): {closure#1}(), EncryptExistingData, UserFactory
 
-### Community 99 - "2026_05_29_000002_drop_unique_document_registry_index_from_issuances.php"
-Cohesion: 0.33
-Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
+### Community 99 - "Illuminate\Console\Command"
+Cohesion: 0.16
+Nodes (6): BackupCommand, CleanupExpiredTokens, CompressOldBackupsCommand, ListBackupsCommand, PruneBackupsCommand, RestoreCommand
 
 ### Community 102 - "Analysis & Synthesis Instructions"
 Cohesion: 0.11
@@ -616,10 +621,6 @@ Nodes (18): 1. Define the Atmosphere, 2. Map the Color Palette, 3. Establish Typ
 ### Community 104 - "Status: 🔄 In Progress / ⏳ Pending / ✅ Complete"
 Cohesion: 0.25
 Nodes (7): Current Status:, Description, Next Steps:, Notes:, Status: 🔄 In Progress / ⏳ Pending / ✅ Complete, Steps to Complete:, Task: [Task Name Here]
-
-### Community 105 - "0001_01_01_000000_create_users_table.php"
-Cohesion: 0.33
-Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 106 - ".agents/skills/brandkit/SKILL.md"
 Cohesion: 0.11
@@ -653,13 +654,9 @@ Nodes (3): extra, laravel, dont-discover
 Cohesion: 0.11
 Nodes (17): 1. Meta Information & Core Directive, 2. THE "ABSOLUTE ZERO" DIRECTIVE (STRICT ANTI-PATTERNS), 3. THE CREATIVE VARIANCE ENGINE, 4. HAPTIC MICRO-AESTHETICS (COMPONENT MASTERY), 5. MOTION CHOREOGRAPHY (FLUID DYNAMICS), 6. PERFORMANCE GUARDRAILS, 7. EXECUTION PROTOCOL, 8. PRE-OUTPUT CHECKLIST (+9 more)
 
-### Community 136 - "l"
-Cohesion: 0.18
-Nodes (12): buildTicks(), determineDataLimits(), fn(), l(), mo(), parse(), parseArrayData(), parseObjectData() (+4 more)
-
-### Community 137 - "u"
-Cohesion: 0.20
-Nodes (3): removeBox(), stop(), u()
+### Community 136 - "2026_05_29_000002_drop_unique_document_registry_index_from_issuances.php"
+Cohesion: 0.33
+Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 138 - "What changed"
 Cohesion: 0.25
@@ -678,8 +675,8 @@ Cohesion: 0.25
 Nodes (7): Architecture Summary, CiviCORE Hybrid Deployment Guide (Vercel + Local System), Plan A: Default (Cloudflare Tunnel to Local Laragon), Plan B: Cloud Database Fallback (24/7 Availability), Security Guards, Step 1: Deploy Frontend to Vercel, Step 2: Start Your Local Backend & Cloudflare Tunnel
 
 ### Community 143 - "OcrFormPanel.jsx"
-Cohesion: 0.12
-Nodes (34): DocumentPreviewModal(), Documents(), findClosestBarangay(), normalizeBrgyString(), OcrFormPanel, OcrFormPanelFallback(), BirthConfig, BirthTemplateOverlayFields (+26 more)
+Cohesion: 0.11
+Nodes (35): 3.1 Dual-Engine AI OCR Pipeline (`OcrFormPanel.jsx`, `ocr_server.py`, `SettingController.php`), DocumentPreviewModal(), Documents(), findClosestBarangay(), normalizeBrgyString(), OcrFormPanel, OcrFormPanelFallback(), BirthConfig (+27 more)
 
 ### Community 144 - "SKILL: Industrial Brutalism & Tactical Telemetry UI"
 Cohesion: 0.12
@@ -696,6 +693,10 @@ Nodes (4): Files to Edit:, Issues to Fix:, Status: 🔄 In Progress, TODO: Fix D
 ### Community 147 - "SKILL: Industrial Brutalism & Tactical Telemetry UI"
 Cohesion: 0.12
 Nodes (16): 1. Skill Meta, 2.1 Swiss Industrial Print, 2.2 Tactical Telemetry & CRT Terminal, 2. Visual Archetypes, 3.1 Macro-Typography (Structural Headers), 3.2 Micro-Typography (Data & Telemetry), 3.3 Textural Contrast (Artistic Disruption), 3. Typographic Architecture (+8 more)
+
+### Community 148 - "Closure"
+Cohesion: 0.26
+Nodes (5): AdminRoleMiddleware, RequireSessionAuth, SuperAdminRoleMiddleware, 3.4 User Account Management & Zero Data Loss Policy (`UserController.php`, `Accounts.jsx`), 4. Account Security & Soft-Disable (Zero Data Loss)
 
 ### Community 150 - "Design System: Taste Standard"
 Cohesion: 0.13
@@ -738,16 +739,12 @@ Cohesion: 0.14
 Nodes (14): 2. THE COMBINATORIAL VARIATION ENGINE, Background Character, Background Mode (per-section), Composition Anchor (per-section), CTA Variation, Hero Architecture, Hero Scale (per-page), Motion-Implied Language (+6 more)
 
 ### Community 161 - "Illuminate\Database\Eloquent\Model"
-Cohesion: 0.25
-Nodes (4): DocumentHistoryLog, DocumentOcrPage, Setting, VerificationCode
+Cohesion: 0.17
+Nodes (5): ActivityLog, DocumentHistoryLog, DocumentOcrPage, RegistryDeath, VerificationCode
 
 ### Community 162 - "4. DESIGN ENGINEERING DIRECTIVES (Bias Correction)"
 Cohesion: 0.17
 Nodes (12): 4.10 Quotes & Testimonials, 4.11 Page Theme Lock (Light / Dark Mode Consistency), 4.1 Typography, 4.2 Color Calibration, 4.3 Layout Diversification, 4.4 Materiality, Shadows, Cards, 4.5 Interactive UI States, 4.6 Data & Form Patterns (+4 more)
-
-### Community 163 - "CameraModal.jsx"
-Cohesion: 0.36
-Nodes (8): CameraModal(), CAPTURE_PROFILES, createCaptureEngine(), detectCaptureEnvironment(), detectDocumentCorners(), ensureOpenCvLoaded(), extractFlatDocument(), ImagePostFxModal()
 
 ### Community 164 - "4. DESIGN ENGINEERING DIRECTIVES (Bias Correction)"
 Cohesion: 0.17
@@ -913,17 +910,9 @@ Nodes (7): 3.A Stack, 3.B State, 3.C Icons, 3.D Emoji Policy, 3. DEFAULT ARCHITE
 Cohesion: 0.29
 Nodes (7): 6.A Hardware Acceleration, 6.B Reduced Motion (mandatory), 6.C Dark Mode (mandatory for any consumer-facing page), 6.D Core Web Vitals Targets, 6.E DOM Cost, 6.F Z-Index Restraint, 6. PERFORMANCE & ACCESSIBILITY GUARDRAILS
 
-### Community 208 - "2026_05_28_192000_update_tickets_table_v2.php"
-Cohesion: 0.22
-Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}()
-
 ### Community 209 - "CiviCORE Project Roadmap"
 Cohesion: 0.29
 Nodes (6): CiviCORE Project Roadmap, Phase 1: Planning & Architecture Design, Phase 2: Core Development (The Foundation), Phase 3: AI OCR Integration (The Brain), Phase 4: Public Portal & Ticketing (The Expansion), Phase 5: Polish, Security & Deployment (The Final Stretch)
-
-### Community 210 - "rum.js"
-Cohesion: 0.57
-Nodes (7): web-vitals, getBrowser(), getDeviceType(), getOS(), initRum(), sendMetric(), trackCategoryValidation()
 
 ### Community 212 - "29. ANTI-AI-SLOP RULES"
 Cohesion: 0.33
@@ -945,13 +934,9 @@ Nodes (6): 5. IMAGE COUNT & PAGE SLICING, Continuity Rule, Counting rule, Format
 Cohesion: 0.33
 Nodes (6): 1. Environment & Server Configuration, 2. Python OCR Core (The AI Engine), 3. Node.js & Frontend Package Managers (React/Vite), 4. PHP Package Managers & Testing (Laravel Core), 5. Git & Documentation, Root Directory Files Overview
 
-### Community 217 - "ProcessDocumentOcr"
-Cohesion: 0.16
-Nodes (6): ProcessDocumentOcr, 1. Frontend: The User Interface (React + Vite), 2. Backend: The Application Logic & Queues (PHP + Laravel), 3. The OCR Engine: Dual-Engine AI & Image Processing (Python + Ollama), CiviCORE OCR Architecture & Technology Stack, Summary of the Data Flow
-
-### Community 219 - "p"
-Cohesion: 0.40
-Nodes (6): De(), F(), e(), p(), pe(), q()
+### Community 217 - "process_ocr_gemini"
+Cohesion: 0.22
+Nodes (5): _call_ocr_space(), crop_and_binarize_signatures(), format_duration(), _get_ocr_space_key(), process_ocr_gemini()
 
 ### Community 220 - "LOGO CONCEPT METHODS"
 Cohesion: 0.40
@@ -988,10 +973,6 @@ Nodes (5): 5.A Sticky-Stack - Canonical Skeleton, 5.B Horizontal-Pan - Canonical
 ### Community 228 - "8. DARK MODE PROTOCOL"
 Cohesion: 0.40
 Nodes (5): 8.A Token Strategy (pick one, stick to it), 8.B Do Not Prescribe Specific Colors Here, 8.C Default Mode, 8.D Test in Both Modes Before Finishing, 8. DARK MODE PROTOCOL
-
-### Community 234 - ".add"
-Cohesion: 0.38
-Nodes (5): ei(), je(), qe(), ti(), ze()
 
 ### Community 235 - "scripts"
 Cohesion: 0.33
@@ -1061,13 +1042,29 @@ Nodes (4): 20. EXAMPLE INTERPRETATIONS, Example 1, Example 2, Example 3
 Cohesion: 0.50
 Nodes (4): 7. DIAL DEFINITIONS (Technical Reference), DESIGN_VARIANCE (Level 1-10), MOTION_INTENSITY (Level 1-10), VISUAL_DENSITY (Level 1-10)
 
-### Community 254 - "Illuminate\Database\Migrations\Migration"
+### Community 254 - "Illuminate\Support\Facades\Schema"
 Cohesion: 0.07
-Nodes (7): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#1}()
+Nodes (7): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}()
 
-### Community 298 - "Data Flow Diagram (DFD)"
+### Community 297 - "ModalContext.jsx"
+Cohesion: 0.32
+Nodes (6): AlertModal(), buttonColors, colors, icons, ModalContext, ModalProvider()
+
+### Community 298 - "p"
+Cohesion: 0.40
+Nodes (6): De(), F(), e(), p(), pe(), q()
+
+### Community 301 - "Routes Directory (`routes/`) Overview"
 Cohesion: 0.50
-Nodes (4): Data Flow Diagram (DFD), How to Explain This DFD to the Panel:, Level 0 DFD: Context Diagram, Level 1 DFD: Sub-Process Breakdown
+Nodes (4): 1. `routes/api.php`, 2. `routes/web.php`, 3. `routes/console.php`, Routes Directory (`routes/`) Overview
+
+### Community 302 - "2026_11_26_200700_add_deleted_by_to_documents_and_tickets_tables.php"
+Cohesion: 0.29
+Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}()
+
+### Community 303 - "0001_01_01_000002_create_jobs_table.php"
+Cohesion: 0.33
+Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 540 - "m"
 Cohesion: 0.60
@@ -1078,8 +1075,8 @@ Cohesion: 0.50
 Nodes (3): buildCommand, outputDirectory, rewrites
 
 ### Community 542 - "framer-motion"
-Cohesion: 0.14
-Nodes (23): AnimatedCounter(), AnimatedStatCard(), Barangays(), Dashboard(), LoadingSpinner(), RumDashboard(), AccountDetailsSkeleton(), AccountsSkeleton() (+15 more)
+Cohesion: 0.15
+Nodes (26): boring-avatars, leaflet, Barangays(), Dashboard(), getNormalizedType(), Mapping(), normalizeBrgy(), staticBarangays (+18 more)
 
 ### Community 547 - "4. API Endpoints Reference"
 Cohesion: 0.33
@@ -1087,23 +1084,23 @@ Nodes (6): 4.1 Authentication & Profile, 4.2 Document & OCR Operations, 4.3 QR T
 
 ## Knowledge Gaps
 - **13 isolated node(s):** `@babel/preset-env`, `@babel/preset-react`, `@vitejs/plugin-basic-ssl`, `babel-jest`, `concurrently` (+8 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1705 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **110 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1718 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **120 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Data Flow Diagram (DFD)` connect `Data Flow Diagram (DFD)` to `SYSTEM_DOCUMENTATION.md`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `3. Core Modules & Implementation Details` connect `3. Core Modules & Implementation Details` to `CiviCORE - Comprehensive System Architecture & Engineering Documentation`, `Closure`, `OcrFormPanel.jsx`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **What connects `@babel/preset-env`, `@babel/preset-react`, `@vitejs/plugin-basic-ssl` to the rest of the system?**
   _13 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `chart.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.03565323565323565 - nodes in this community are weakly interconnected._
-- **Why does `How to Explain This DFD to the Panel:` connect `Data Flow Diagram (DFD)` to `OcrFormPanel.jsx`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+  _Cohesion score 0.033630748112560054 - nodes in this community are weakly interconnected._
+- **Why does `3.4 User Account Management & Zero Data Loss Policy (`UserController.php`, `Accounts.jsx`)` connect `Closure` to `3. Core Modules & Implementation Details`, `AuthController`?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **Should `xt` be split into smaller, more focused modules?**
   _Cohesion score 0.10606060606060606 - nodes in this community are weakly interconnected._
-- **Why does `Documents()` connect `OcrFormPanel.jsx` to `useData`, `CameraModal.jsx`, `Data Flow Diagram (DFD)`, `Reports.jsx`, `app.jsx`, `react`, `framer-motion`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `3.1 Dual-Engine AI OCR Pipeline (`OcrFormPanel.jsx`, `ocr_server.py`, `SettingController.php`)` connect `OcrFormPanel.jsx` to `3. Core Modules & Implementation Details`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Should `.update` be split into smaller, more focused modules?**
-  _Cohesion score 0.12688172043010754 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09565217391304348 - nodes in this community are weakly interconnected._
